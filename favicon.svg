@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tab icon: DK, paper on ink. A favicon cannot read CSS tokens, so the two colors
+       are copied from tokens.css: #1a1a22 is p-ink, #fffefa is p-paper.
+       If those tokens change, change this file too. (XML comments cannot contain two dashes.) -->
+  <rect width="64" height="64" rx="14" fill="#1a1a22"/>
+  <text x="32" y="43" text-anchor="middle" fill="#fffefa"
+        font-family="Satoshi, 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="30" letter-spacing="-1">DK</text>
+</svg>
