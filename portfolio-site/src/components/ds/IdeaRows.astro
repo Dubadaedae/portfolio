@@ -1,0 +1,44 @@
+---
+/* IdeaRows: a few big statements, one per row, with thin lines between them.
+   Wide: icon, large title, text on the right. Narrow: one under the other.
+   Color comes only from the icons.
+   Use it for two to four ideas that must be read first. Everything else goes in a bento or plain text. */
+import SolidIcon from './SolidIcon.astro';
+import type { SolidIconName } from '../../data/icons';
+
+interface Props {
+  ideas: {
+    title: string;
+    text: string;
+    icon: SolidIconName;
+    tone: 'emerald' | 'sapphire' | 'amethyst' | 'citrine';
+  }[];
+}
+const { ideas } = Astro.props;
+---
+<div class="ds-ideas"><ul>
+  {ideas.map(({ title, text, icon, tone }) => (
+    <li data-tone={tone}>
+      <SolidIcon name={icon} />
+      <h4>{title}</h4>
+      <p>{text}</p>
+    </li>
+  ))}
+</ul></div>
+
+<style is:global>
+  .ds-ideas{container-type:inline-size}
+  .ds-ideas ul{list-style:none;margin:0;padding:0}
+  .ds-ideas li{display:grid;gap:var(--ds-space-3);padding-block:var(--ds-space-6);border-top:1px solid var(--ds-border)}
+  .ds-ideas li:last-child{border-bottom:1px solid var(--ds-border)}
+  .ds-ideas h4{margin:0;font:var(--ds-w-heavy) var(--ds-size-h3)/var(--ds-lh-big) var(--ds-font);letter-spacing:var(--ds-track-tight);text-wrap:balance}
+  .ds-ideas p{margin:0}
+  .ds-ideas .ds-solid{width:var(--ds-space-7);height:var(--ds-space-7)}
+  .ds-ideas [data-tone="emerald"] .ds-solid{color:var(--ds-icon-on-emerald)}
+  .ds-ideas [data-tone="sapphire"] .ds-solid{color:var(--ds-icon-on-sapphire)}
+  .ds-ideas [data-tone="amethyst"] .ds-solid{color:var(--ds-icon-on-amethyst)}
+  .ds-ideas [data-tone="citrine"] .ds-solid{color:var(--ds-icon-on-citrine)}
+  @container (min-width: 820px){
+    .ds-ideas li{grid-template-columns:var(--ds-space-7) minmax(0,7fr) minmax(0,6fr);column-gap:var(--ds-space-6);align-items:start}
+  }
+</style>

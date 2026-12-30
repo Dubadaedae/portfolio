@@ -1,0 +1,30 @@
+---
+/* Route: a key phrase in plain text, next to its drawing: drawing two thirds, phrase one third.
+   In narrow columns the phrase goes on top, like in the hero's flow tile.
+   Not on the site now: the project goal in CaseStudyHead replaced it. */
+import Flow from './Flow.astro';
+import type { FlowKind } from '../../lib/flows';
+interface Props {
+  phrase: string;
+  kind?: FlowKind;
+  seed?: number;
+}
+const { phrase, kind = 'merge', seed = 1 } = Astro.props;
+---
+<div class="ds-route">
+  <div class="ds-route__in">
+    <p class="ds-phrase">{phrase}</p>
+    <Flow kind={kind} seed={seed} />
+  </div>
+</div>
+
+<style is:global>
+  .ds-route{container-type:inline-size}
+  .ds-route__in{display:grid;gap:var(--ds-space-3)}
+  .ds-route .ds-flow{height:var(--ds-space-8)}
+  .ds-phrase{font:var(--ds-w-heavy) var(--ds-size-body)/var(--ds-lh-title) var(--ds-font);text-wrap:balance}
+  @container (min-width: 25rem){
+    .ds-route__in{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center;gap:var(--ds-space-4)}
+    .ds-phrase{order:1}
+  }
+</style>

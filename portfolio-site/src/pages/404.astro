@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/ds/SectionHead.astro';
+import TextLink from '../components/ds/TextLink.astro';
+import Flow from '../components/ds/Flow.astro';
+import { notFoundPage } from '../data/site';
+---
+
+<BaseLayout title={notFoundPage.title} noindex>
+  <section class="section" aria-labelledby="not-found-heading">
+    <div class="container inner">
+      <SectionHead id="not-found-heading" level={1} size="h2" title={notFoundPage.heading} />
+      <Flow kind="tangle" seed={4} class="lost" />
+      <p><TextLink href="/" arrow>{notFoundPage.linkText}</TextLink></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .inner {
+    display: grid;
+    gap: var(--ds-space-6);
+    justify-items: start;
+  }
+
+  /* The grid gap already spaces the parts. */
+  .inner :global(.ds-section-head) {
+    margin-bottom: 0;
+  }
+
+  .inner :global(.lost) {
+    width: min(100%, 520px);
+    height: 120px;
+  }
+</style>

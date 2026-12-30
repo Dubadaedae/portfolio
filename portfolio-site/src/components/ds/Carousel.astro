@@ -1,0 +1,90 @@
+---
+/* Carousel: one row of photos, all the same height. It never moves by itself.
+   Swipe or scroll on a touch screen. With a mouse, use the Previous and Next buttons.
+   With a keyboard, use the buttons, or Tab to the row and press the arrow keys.
+   Photos keep their own shape, so nothing is cut off. A photo that is half visible at the edge shows there are more.
+   The browser does the scrolling. The script only runs the two buttons, and hides them when every photo fits.
+   Slot: the sentence on the left of the buttons. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import { carousel } from '../../data/site';
+
+interface Props {
+  photos: { src: ImageMetadata; alt: string }[];
+  /** Name of the row for screen readers. */
+  label: string;
+}
+const { photos, label } = Astro.props;
+const HEIGHT = 336; // tallest size on screen, in px (21rem below)
+---
+<div class="ds-carousel" data-carousel>
+  <div class="ds-carousel__head">
+    <slot />
+    <div class="ds-carousel__buttons" role="group" aria-label={label} data-carousel-buttons hidden>
+      <Button variant="ghost" data-carousel-step="-1">{carousel.previousText}</Button>
+      <Button variant="ghost" data-carousel-step="1">{carousel.nextText}</Button>
+    </div>
+  </div>
+  <div class="ds-carousel__row" tabindex="0" role="region" aria-label={label} data-carousel-row>
+    <ul class="plain-list">
+      {photos.map(({ src, alt }) => (
+        <li>
+          <Image src={src} alt={alt} layout="none" height={HEIGHT} width={Math.round((HEIGHT * src.width) / src.height)} densities={[1, 2]} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style is:global>
+  .ds-carousel{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-4)}
+  .ds-carousel__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ds-space-2) var(--ds-space-5)}
+  .ds-carousel__buttons{display:flex;gap:var(--ds-space-5);margin-left:auto}
+  .ds-carousel__buttons[hidden]{display:none}
+  .ds-carousel__row{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--ds-border-strong) transparent;padding-bottom:var(--ds-space-3)}
+  .ds-carousel__row ul{display:flex;gap:var(--ds-space-4);width:max-content;min-width:100%}
+  .ds-carousel__row li{flex:none;scroll-snap-align:start}
+  .ds-carousel__row img{display:block;width:auto;height:clamp(15rem,28vw,21rem);border-radius:var(--ds-radius-m);background:var(--ds-subtle)}
+</style>
+
+<script>
+  import { isCalm } from '../../lib/flows';
+
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const row = root.querySelector<HTMLElement>('[data-carousel-row]')!;
+    const group = root.querySelector<HTMLElement>('[data-carousel-buttons]')!;
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('[data-carousel-step]')];
+    const items = [...row.querySelectorAll('li')];
+    const end = () => row.scrollWidth - row.clientWidth;
+
+    /** Where each photo starts, measured from the start of the row. */
+    const starts = () => items.map((li) => li.offsetLeft - items[0].offsetLeft);
+
+    const update = () => {
+      group.hidden = end() < 2;
+      buttons.forEach((b) => {
+        const done = b.dataset.carouselStep === '1' ? row.scrollLeft >= end() - 2 : row.scrollLeft < 2;
+        // Not "disabled": the button keeps the keyboard focus at the end of the row.
+        b.setAttribute('aria-disabled', String(done));
+      });
+    };
+
+    const move = (step: number) => {
+      const from = row.scrollLeft;
+      const width = row.clientWidth;
+      const at = starts();
+      // Next: the first photo that is not fully visible. Previous: go back by about the same amount.
+      const next = at.find((x, i) => x > from + 2 && x + items[i].offsetWidth > from + width + 2) ?? end();
+      const back = at.find((x) => x >= from - width - 2) ?? 0;
+      row.scrollTo({ left: step > 0 ? next : back, behavior: isCalm() ? 'instant' : 'smooth' });
+    };
+
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-disabled') !== 'true') move(Number(b.dataset.carouselStep));
+    }));
+    row.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(row);
+    update();
+  });
+</script>

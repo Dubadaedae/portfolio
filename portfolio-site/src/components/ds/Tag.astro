@@ -1,0 +1,21 @@
+---
+/* Tag: a static label (not clickable). tone="sample" marks placeholder text. */
+interface Props {
+  tone?: 'default' | 'outline' | 'sample' | 'emerald' | 'sapphire' | 'amethyst';
+  class?: string;
+}
+const { tone = 'default', class: extra } = Astro.props;
+---
+<span
+  class:list={['ds-tag', tone !== 'default' && `ds-tag--${tone}`, extra]}
+  title={tone === 'sample' ? 'Placeholder text, replaced in the content phase.' : undefined}
+><slot>{tone === 'sample' ? 'Sample' : ''}</slot></span>
+
+<style is:global>
+  .ds-tag{display:inline-flex;align-items:center;gap:var(--ds-space-2);padding:var(--ds-space-1) var(--ds-space-3);border-radius:var(--ds-radius-pill);background:var(--ds-subtle);color:var(--ds-text);font:var(--ds-w-medium) var(--ds-size-caption)/var(--ds-lh-caption) var(--ds-font);white-space:nowrap;vertical-align:middle}
+  .ds-tag--outline{background:var(--ds-surface);border:1px solid var(--ds-border-strong)}
+  .ds-tag--sample{font:var(--ds-w-bold) var(--ds-size-label)/var(--ds-lh-label) var(--ds-mono);letter-spacing:.03em;background:var(--ds-block-citrine);color:var(--ds-on-citrine)}
+  .ds-tag--emerald{background:var(--ds-block-emerald);color:var(--ds-on-emerald)}
+  .ds-tag--sapphire{background:var(--ds-block-sapphire);color:var(--ds-on-sapphire)}
+  .ds-tag--amethyst{background:var(--ds-block-amethyst);color:var(--ds-on-amethyst)}
+</style>

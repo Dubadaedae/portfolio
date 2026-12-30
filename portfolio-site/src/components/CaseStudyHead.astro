@@ -1,0 +1,136 @@
+---
+// Top of a case study: title, project facts (the goal has a small before → after drawing), cover image.
+// Facts and cover come from ../content/[project]/content.md.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { FlowKind } from '../lib/flows';
+import Flow from './ds/Flow.astro';
+import SectionHead from './ds/SectionHead.astro';
+
+interface Props {
+  title: string;
+  /** Small line above the title. */
+  label?: string;
+  /** One sentence under the title. */
+  intro?: string;
+  /** drawing (optional) = a small before → after drawing above the value. Put that fact first. */
+  facts: { name: string; value: string; drawing?: FlowKind }[];
+  /** The page address of the project. It gives the drawing the main color of the thumbnail. */
+  project?: string;
+  cover: ImageMetadata;
+  coverAlt: string;
+}
+const { title, label, intro, facts, project, cover, coverAlt } = Astro.props;
+---
+
+<header class="case-head">
+  <SectionHead level={1} size="h2" label={label} title={title} sub={intro} />
+  <dl class="facts" data-project={project}>
+    {facts.map((fact) => (
+      <div class:list={[fact.drawing && 'goal']}>
+        <dt>{fact.name}</dt>
+        <dd>
+          {fact.drawing && <Flow kind={fact.drawing} seed={3} class="drawing" />}
+          {fact.drawing ? fact.value.split('\n').map((goal) => <span class="goal-line">{goal}</span>) : <span>{fact.value}</span>}
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <Image class="cover" src={cover} alt={coverAlt} width={2136} sizes="(min-width: 1180px) 1068px, 92vw" loading="eager" fetchpriority="high" />
+</header>
+
+<style>
+  .case-head {
+    display: grid;
+    gap: var(--ds-space-6);
+  }
+
+  /* The grid gap already spaces the parts. */
+  .case-head :global(.ds-section-head) {
+    margin-bottom: 0;
+  }
+
+  /* The intro uses the reading size, like the story below it. */
+  .case-head :global(.ds-section-head__sub) {
+    font-size: var(--ds-size-read);
+    line-height: var(--ds-lh-read);
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-4) var(--ds-space-7);
+    margin: 0;
+  }
+
+  .facts dt {
+    font-size: var(--ds-size-small);
+    line-height: var(--ds-lh-small);
+    color: var(--ds-text-muted);
+  }
+
+  .facts dd {
+    margin: 0;
+    font-weight: var(--ds-w-bold);
+  }
+
+  /* A line break in content.md stays a line break here. */
+  .facts dd span {
+    white-space: pre-line;
+  }
+
+  /* 72px tall: the symbols keep their size. */
+  .facts :global(.drawing) {
+    height: var(--ds-space-8);
+    margin-block: var(--ds-space-2) var(--ds-space-3);
+  }
+
+  /* The goal has the first row for itself. On wide screens the other facts stand next to it. */
+  .goal {
+    flex: 0 0 100%;
+  }
+
+  /* Each goal is its own line, with a little space, so two goals never read as one sentence on a phone. */
+  .goal-line {
+    display: block;
+  }
+
+  .goal-line + .goal-line {
+    margin-top: var(--ds-space-2);
+  }
+
+  .goal dd {
+    max-width: 30rem;
+  }
+
+  @media (min-width: 72rem) {
+    .facts:has(.goal) {
+      flex-wrap: nowrap;
+    }
+
+    .facts:has(.goal) > div {
+      flex: none;
+    }
+
+    /* As wide as its longest line, so the drawing and the words end together. */
+    .facts:has(.goal) > .goal {
+      flex: 0 1 auto;
+    }
+  }
+
+  /* Everything purple in the drawing takes the main color of the project's thumbnail.
+     The green, blue and yellow "before" parts stay. */
+  [data-project='dell-workspace-tool'] { --ds-after: var(--ds-project-dell-workspace); }
+  [data-project='dell-search-experience'] { --ds-after: var(--ds-project-dell-search); }
+  [data-project='insa'] { --ds-after: var(--ds-project-insa); }
+  [data-project] {
+    --ds-draw-amethyst: var(--ds-after);
+    --ds-before-3: color-mix(in srgb, var(--ds-after) 50%, var(--ds-bg));
+  }
+
+  .cover {
+    width: 100%;
+    height: auto;
+    border-radius: var(--ds-radius-m);
+  }
+</style>

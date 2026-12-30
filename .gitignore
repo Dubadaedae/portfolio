@@ -1,0 +1,20 @@
+# Everything pushed from this folder is PUBLIC. These never go online.
+
+# Private notes: put them in private/, or better, keep them in dae-ai-studio
+private/
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+*.backup*
+
+# Keys and passwords
+.env
+.env.*
+
+# Made again by every build
+node_modules/
+dist/
+.astro/
+
+.DS_Store
+Thumbs.db

@@ -1,0 +1,57 @@
+---
+/* ProjectCard: a project that lives on another site: image, title, one short text, and a link.
+   A click anywhere on the card opens it in a new tab. There is only one link, stretched over the card
+   (like WorkRow), so keyboard users get one Tab stop.
+   moving (optional): an animated copy of the image, the same size. It plays on top of the still image,
+   and loads only when the card is near the screen. Calm mode shows the still image,
+   so image must be a real still: Astro keeps a GIF moving. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import TextLink from './TextLink.astro';
+import { play, site } from '../../data/site';
+
+interface Props { title: string; text: string; href: string; image: ImageMetadata; alt: string; moving?: ImageMetadata; sizes?: string }
+const { title, text, href, image, alt, moving, sizes = '100vw' } = Astro.props;
+const widths = [480, 720, 1080].filter((w) => w < image.width);
+---
+<article class="ds-project">
+  <div class="ds-project__media">
+    <Image src={image} alt={alt} layout="none" format="webp" widths={[...widths, image.width]} sizes={sizes} />
+    {moving && <img alt="" data-moving={moving.src} width={moving.width} height={moving.height} hidden />}
+  </div>
+  <h3 class="t-h4">{title}</h3>
+  <p>{text}</p>
+  <TextLink href={href} target="_blank" rel="noopener">{play.openProjectText}<span class="visually-hidden">: {title} {site.newTabText}</span></TextLink>
+</article>
+
+<style is:global>
+  .ds-project{position:relative;min-width:0;border-radius:var(--ds-radius-m)}
+  .ds-project__media{position:relative;aspect-ratio:16/9;margin-bottom:var(--ds-space-4);border-radius:var(--ds-radius-m);background:var(--ds-subtle);overflow:hidden}
+  /* Aligned to the bottom, so the festival badges on Believer stay whole. */
+  .ds-project__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transition:scale calc(var(--ds-dur-ui)*3) var(--ds-ease)}
+  .ds-project__media img[hidden],html[data-calm] .ds-project__media [data-moving]{display:none}
+  @media (hover: hover){.ds-project:hover .ds-project__media img{scale:1.04}}
+  html[data-calm] .ds-project .ds-project__media img{scale:none}
+  .ds-project p{max-width:44ch;margin-block:var(--ds-space-2)}
+  .ds-project .ds-link{font-weight:var(--ds-w-bold)}
+  .ds-project .ds-link::after{content:"";position:absolute;inset:0}
+  .ds-project:hover .ds-link{text-decoration-thickness:3px}
+  /* Keyboard focus: the ring goes around the whole card. */
+  .ds-project .ds-link:focus-visible{box-shadow:none}
+  .ds-project:has(.ds-link:focus-visible){box-shadow:var(--ds-focus-ring)}
+</style>
+
+<script>
+  // Load a moving image only when it is needed: near the screen, and not in calm mode.
+  const root = document.documentElement;
+  document.querySelectorAll<HTMLImageElement>('.ds-project [data-moving]').forEach((img) => {
+    let near = false;
+    const load = () => {
+      if (!near || img.src || root.hasAttribute('data-calm')) return;
+      img.addEventListener('load', () => { img.hidden = false; }, { once: true });
+      img.src = img.dataset.moving!;
+    };
+    new IntersectionObserver(([entry]) => { near = entry.isIntersecting; load(); }, { rootMargin: '200px' }).observe(img.parentElement!);
+    new MutationObserver(load).observe(root, { attributeFilter: ['data-calm'] });
+  });
+</script>

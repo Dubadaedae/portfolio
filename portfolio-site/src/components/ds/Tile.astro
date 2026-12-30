@@ -1,0 +1,41 @@
+---
+/* Bento tile. One tile, eight fills. tone picks a Soft Jewel Box block and its matching text color.
+   area places the tile inside <Bento> (main, a, b, c, d).
+   Content: use kicker/word/size props, or put anything in the slot. */
+interface Props {
+  tone?: 'paper' | 'wash' | 'emerald' | 'sapphire' | 'amethyst' | 'citrine' | 'lavender' | 'ink';
+  area?: 'main' | 'a' | 'b' | 'c' | 'd';
+  kicker?: string;
+  word?: string;
+  /** l = big word, s = smaller word, tiny = caption-size. */
+  size?: 'l' | 's' | 'tiny';
+  class?: string;
+}
+const { tone = 'paper', area, kicker, word, size = 'l', class: extra } = Astro.props;
+const wordClass = size === 'tiny' ? 'ds-tile__tiny' : size === 's' ? 'ds-tile__word ds-tile__word--s' : 'ds-tile__word';
+---
+<div class:list={['ds-tile', tone !== 'paper' && `ds-tile--${tone}`, area && `ds-bento__${area}`, extra]}>
+  {kicker && <span class="ds-tile__k">{kicker}</span>}
+  {word && <span class={wordClass}>{word}</span>}
+  <slot />
+</div>
+
+<style is:global>
+  .ds-tile{--ds-tile-icon:var(--ds-icon-on-paper);position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--ds-space-1);margin:0;min-height:76px;min-width:0;padding:var(--ds-space-3) var(--ds-space-4);border-radius:var(--ds-radius-m);overflow:hidden;background:var(--ds-block-paper);color:var(--ds-on-paper);border:var(--ds-border-width) solid var(--ds-border-tile)}
+  /* --ds-flow-gap = the tile's color, so a ribbon inside looks woven where its threads cross. */
+  .ds-tile--wash    {background:var(--ds-block-wash);    color:var(--ds-on-wash);    border-color:transparent; --ds-flow-gap:var(--ds-block-wash)}
+  .ds-tile--emerald {--ds-tile-icon:var(--ds-icon-on-emerald);background:var(--ds-block-emerald); color:var(--ds-on-emerald); border-color:transparent}
+  .ds-tile--sapphire{--ds-tile-icon:var(--ds-icon-on-sapphire);background:var(--ds-block-sapphire);color:var(--ds-on-sapphire);border-color:transparent}
+  .ds-tile--amethyst{--ds-tile-icon:var(--ds-icon-on-amethyst);background:var(--ds-block-amethyst);color:var(--ds-on-amethyst);border-color:transparent}
+  .ds-tile--citrine {--ds-tile-icon:var(--ds-icon-on-citrine);background:var(--ds-block-citrine); color:var(--ds-on-citrine); border-color:transparent}
+  /* Lavender = the palest blue. */
+  .ds-tile--lavender{--ds-tile-icon:var(--ds-icon-on-lavender);background:var(--ds-block-lavender);color:var(--ds-on-lavender);border-color:transparent}
+  .ds-tile--ink     {--ds-tile-icon:var(--ds-icon-on-ink);background:var(--ds-block-ink);     color:var(--ds-on-ink);     border-color:transparent}
+  /* A white tile can have a color icon instead of ink: the dark green of the emerald tile's icon, or the dark purple of the amethyst tile's icon. */
+  .ds-tile--icon-green{--ds-tile-icon:var(--ds-icon-on-emerald)}
+  .ds-tile--icon-purple{--ds-tile-icon:var(--ds-icon-on-amethyst)}
+  .ds-tile__k{font:var(--ds-w-medium) var(--ds-size-caption)/var(--ds-lh-title) var(--ds-font)}
+  .ds-tile__word{font:var(--ds-w-black) var(--ds-size-tile)/var(--ds-lh-big) var(--ds-font);letter-spacing:var(--ds-track-tight)}
+  .ds-tile__word--s{font:var(--ds-w-heavy) var(--ds-size-body)/var(--ds-lh-title) var(--ds-font);letter-spacing:0;text-wrap:balance}
+  .ds-tile__tiny{font:var(--ds-w-medium) var(--ds-size-caption)/var(--ds-lh-title) var(--ds-font)}
+</style>

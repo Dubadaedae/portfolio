@@ -1,0 +1,62 @@
+---
+/* PhotoTile: an OpenTile with a photo wall, below the text: one big photo and up to four small ones. Nothing moves by itself.
+   A small tile (a phone) shows one big and two small. "+11" on the last photo says how many more there are.
+   The first photos in the list are on the wall, the very first one is big. They are cropped to fill their place.
+   A click opens a gallery (Gallery.astro) with every photo, whole, at the one that was clicked.
+   grow (an id) and icon: only for a tile inside GrowStack. The text is then below the photos, and hidden until the tile opens. */
+import type { ImageMetadata } from 'astro';
+import type { ComponentProps } from 'astro/types';
+import { Image } from 'astro:assets';
+import InfoTile from './InfoTile.astro';
+import OpenTile from './OpenTile.astro';
+import Gallery from './Gallery.astro';
+import { photos as words } from '../../data/site';
+
+type Info = ComponentProps<typeof InfoTile>;
+interface Props { title: Info['title']; icon?: Info['icon']; tone: Info['tone']; photos: { src: ImageMetadata; alt: string }[]; grow?: Info['grow']; class?: string }
+const { title, icon, tone, photos, grow, class: extra } = Astro.props;
+/** Photos on the wall: five, or three when there are fewer than five, or two. */
+const wall = photos.slice(0, photos.length >= 5 ? 5 : 3);
+/** Heights of the image files, in px: enough to fill the big place and a small one. */
+const size = (i: number) => (i === 0 ? 416 : 240);
+const more = (shown: number) => (photos.length > shown ? `+${photos.length - shown}` : undefined);
+const Box: any = grow ? InfoTile : OpenTile;
+/** Must be different for each gallery on a page. */
+const gallery = `${grow ?? title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-gallery`;
+---
+<Box title={title} icon={grow ? icon : undefined} tone={tone} grow={grow} class={['ds-photos', extra].filter(Boolean).join(' ')}>
+  <slot />
+  <div slot="media" class="ds-photos__view" data-photos>
+    {/* For a mouse or a finger, the photos open the gallery. For the keyboard and screen readers, this button does. */}
+    <button type="button" class="visually-hidden" data-gallery-open={gallery}>{`${words.openText}: ${title}, ${photos.length} ${words.countText}`}</button>
+    <div class="ds-photos__wall" data-count={wall.length} aria-hidden="true">
+      {wall.map(({ src }, i) => (
+        <div class="ds-photos__photo" data-gallery-open={gallery} data-gallery-at={i} data-more={i === wall.length - 1 ? more(wall.length) : undefined} data-more-small={i === 2 ? more(3) : undefined}>
+          <Image src={src} alt="" layout="none" height={size(i)} width={Math.round((size(i) * src.width) / src.height)} densities={[1, 2]} />
+        </div>
+      ))}
+    </div>
+  </div>
+</Box>
+<Gallery id={gallery} title={title} photos={photos} />
+
+<style is:global>
+  .ds-photos__view{position:relative;container-type:inline-size;cursor:zoom-in;margin:auto calc(-1*var(--ds-space-5)) calc(-1*var(--ds-space-5))}
+  .ds-photos:has(.ds-photos__view :focus-visible){box-shadow:var(--ds-focus-ring)}
+  @media (max-width: 47.99rem){.ds-photos__view{margin:auto calc(-1*var(--ds-space-4)) calc(-1*var(--ds-space-4))}}
+  .ds-photos__wall{display:grid;grid-template:repeat(2,minmax(0,1fr))/2fr 1fr 1fr;gap:var(--ds-space-1);height:clamp(14rem,24vw,19rem)}
+  .ds-photos__wall:not([data-count="5"]){grid-template-columns:2fr 1fr}
+  .ds-photos__photo{position:relative;min-width:0;overflow:hidden}
+  .ds-photos__photo:first-child,.ds-photos__wall[data-count="2"] .ds-photos__photo{grid-row:span 2}
+  .ds-photos__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale calc(var(--ds-dur-ui)*3) var(--ds-ease)}
+  @media (hover: hover){.ds-photos__photo:hover img{scale:1.04}}
+  html[data-calm] .ds-photos__photo img{transition:none;scale:none}
+  /* How many more photos the gallery has. */
+  .ds-photos__photo[data-more]::after{content:attr(data-more);position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--ds-text) 62%,transparent);color:var(--ds-surface);font:var(--ds-w-black) var(--ds-size-h4)/var(--ds-lh-big) var(--ds-font);letter-spacing:var(--ds-track-tight)}
+  /* A small tile: one big photo and two small ones. */
+  @container (max-width: 260px){
+    .ds-photos__wall[data-count="5"]{grid-template-columns:2fr 1fr}
+    .ds-photos__photo:nth-child(n+4){display:none}
+    .ds-photos__photo[data-more-small]::after{content:attr(data-more-small);position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--ds-text) 62%,transparent);color:var(--ds-surface);font:var(--ds-w-heavy) var(--ds-size-body)/var(--ds-lh-title) var(--ds-font)}
+  }
+</style>

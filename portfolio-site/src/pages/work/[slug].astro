@@ -1,0 +1,102 @@
+---
+// Case study page. One page per item in caseStudies.ts.
+// With content: shows ../content/[project]/content.md. Without it: the placeholder template.
+import type { GetStaticPaths } from 'astro';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHead from '../../components/ds/SectionHead.astro';
+import Prose from '../../components/ds/Prose.astro';
+import CaseStudyHead from '../../components/CaseStudyHead.astro';
+import {
+  caseStudies,
+  caseStudySections,
+  caseStudyText,
+  type CaseStudy,
+} from '../../data/caseStudies';
+
+export const getStaticPaths = (() =>
+  caseStudies.map((study) => ({
+    params: { slug: study.slug },
+    props: { study },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  study: CaseStudy;
+}
+const { study } = Astro.props;
+const entry = study.content ? await getEntry('caseStudies', study.content) : undefined;
+if (study.content && !entry) throw new Error(`No content for "${study.content}". Add the folder in src/content.config.ts.`);
+const body = entry && (await render(entry));
+---
+
+<BaseLayout title={study.title} description={study.summary.join(' ')}>
+  {entry && body && (
+    <article class="case-study section">
+      <div class="container full">
+        <CaseStudyHead project={study.slug} title={study.title} {...entry.data} coverAlt={study.thumbnail?.alt ?? ''} />
+        <Prose><body.Content /></Prose>
+      </div>
+    </article>
+  )}
+  {!entry && <article class="case-study section">
+    <div class="reading">
+      <SectionHead level={1} size="h2" label={study.org} title={study.title} />
+
+      {
+        caseStudySections.map((part) => (
+          <section
+            class:list={['part', { 'part--card': part.kind === 'card' }]}
+            aria-labelledby={`${part.id}-heading`}
+          >
+            <h2 class="t-h4" id={`${part.id}-heading`}>{part.heading}</h2>
+            {part.visual && <div class="placeholder visual">{part.visual}</div>}
+            <div class="placeholder body t-read">{caseStudyText.bodyPlaceholder}</div>
+          </section>
+        ))
+      }
+    </div>
+  </article>}
+</BaseLayout>
+
+<style>
+  .full {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-8);
+  }
+
+  /* Calm reading layout: one narrow column, same type and colors, no decorative ribbons.
+     The 08 visuals (ribbon, decision, short flow) go where the placeholders say. */
+  .reading {
+    max-width: calc(var(--ds-read-max) + 2 * var(--ds-gutter));
+    margin-inline: auto;
+    padding-inline: var(--ds-gutter);
+    display: grid;
+    gap: var(--ds-space-7);
+  }
+
+  /* The grid gap already spaces the parts. */
+  .reading :global(.ds-section-head) {
+    margin-bottom: 0;
+  }
+
+  .part {
+    display: grid;
+    gap: var(--ds-space-3);
+  }
+
+  .part--card {
+    padding: var(--ds-space-5);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-m);
+    background: var(--ds-surface);
+  }
+
+  .visual {
+    min-height: 8rem;
+  }
+
+  .body {
+    min-height: 6rem;
+  }
+</style>

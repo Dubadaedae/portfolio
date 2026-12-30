@@ -1,0 +1,537 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  /** Page address, used to mark the current page. Default: the real page. The catalog sets it for its demo. */
+  path?: string;
+  /** Change both only when a page shows a second nav (the catalog does). */
+  id?: string;
+  label?: string;
+}
+const { path = Astro.url.pathname, id = 'main-nav', label = 'Main' } = Astro.props;
+const here = path.replace(/\/+$/, '') || '/';
+const isHome = here === '/';
+
+// Logo phrase as one strip of letters around the ring, read clockwise.
+// The " · " divider comes first, so the last letter of the phrase is the end of the strip:
+// on hover it leads, and the strip unwinds from the top of the ring into a line.
+const ringLetters = [...` · ${site.logoPhrase}`].map((c, i) => ({
+  char: c === ' ' ? '\u00a0' : c,
+  divider: i < 3,
+}));
+
+// "page" = the link opens this exact page. "true" = you are inside the item's part of the site.
+// Work scrolls to the home page section, but it stands for /work (item.page), so it is marked there
+// and in every case study (there only for screen readers, without a line). A section with no page of its own ("/#about") is never marked.
+const currentState = ({ href, page }: { href: string; page?: string }): 'page' | 'true' | undefined => {
+  const own = page ?? href;
+  if (own.includes('#')) return undefined;
+  if (here === own) return page ? 'true' : 'page';
+  return here.startsWith(`${own}/`) ? 'true' : undefined;
+};
+
+// Hidden items (enabled: false) are never rendered, so they can't be broken links.
+// On home, "/#about" becomes "#about" so the browser scrolls instead of reloading.
+const items = site.nav
+  .filter((item) => item.enabled)
+  .map((item) => ({
+    label: item.label,
+    href: isHome && item.href.startsWith('/#') ? item.href.slice(1) : item.href,
+    current: currentState(item),
+    isHere: here === (item.page ?? item.href),
+  }));
+---
+
+<header class="site-header" data-nav>
+  <div class="container header-inner">
+    <div class="bar">
+      <a class="logo" href="/" aria-label={site.logoLabel} data-logo>
+        <span class="logo-mark">
+          <!-- The ring is decoration: screen readers hear the link's label instead. -->
+          <span class="logo-ring is-spinning" aria-hidden="true" data-logo-ring>
+            {ringLetters.map((l, i) => (
+              <span class:list={{ divider: l.divider }} style={`--i:${i};--n:${ringLetters.length}`}>{l.char}</span>
+            ))}
+          </span>
+          <span class="logo-text">{site.logoText}</span>
+        </span>
+      </a>
+      <nav aria-label={label}>
+        <button
+          class="menu-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls={`${id}-list`}
+          data-menu-button
+        >
+          {site.menuButtonText}
+        </button>
+        <ul class="nav-list plain-list" id={`${id}-list`} data-menu-list>
+          {items.map((item) => <li><a href={item.href} aria-current={item.current} class:list={{ 'is-here': item.isHere }}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<style>
+  /* The same dark color as the footer. Everything inside uses its light text color. */
+  .site-header {
+    --ds-bg: var(--ds-block-ink);
+    --ds-text: var(--ds-on-ink);
+    --ds-link: var(--ds-on-ink);
+    color: var(--ds-text);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--ds-bg);
+    padding-block: var(--ds-space-3);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-4);
+  }
+
+  /* Logo: DK in the middle, the phrase on a slowly spinning ring around it.
+     Hover or keyboard focus: the script below takes over. The ring turns the short way until
+     the end of the phrase is at the top, then the letters follow one long, soft bend, tilted
+     along it, into a straight line through DK's middle. Leaving winds them back. The letters stay one size (10px) the whole time. */
+  .logo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .logo-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+  }
+
+  .logo-text {
+    /* font-exception: logo artwork, DK is 22px to fill the ring */
+    font: var(--ds-w-black) 1.375rem / 1 var(--ds-font);
+    letter-spacing: -0.01em;
+  }
+
+  /* A zero-size point at the center of the mark. Letters are placed around it. */
+  .logo-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .logo-ring.is-spinning {
+    animation: logo-spin 20s linear infinite;
+  }
+
+  @keyframes logo-spin {
+    to { rotate: 360deg; }
+  }
+
+  /* Resting place of each letter: on a 28px circle, tilted to follow it. The script sets --a from each
+     letter's real width, so the gaps look even (an I is narrower than an M). Without it, the letters are spread evenly.
+     The letters reach about 5px outside the 56px mark, so they get room without a taller nav.
+     The script uses the same numbers while it moves them. */
+  .logo-ring > span {
+    --a: calc(var(--i) * 360deg / var(--n));
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: pre;
+    /* Turn and move each letter from the ring's center point, not from the letter's own
+       middle. Without this, the ring sits off-center and wobbles around DK as it spins. */
+    transform-origin: 0 0;
+    /* 10px: smaller than the 12px label size, set here only (not a token). At 12px, the letters would touch on this circle.
+       Fine for decoration: screen readers hear the link's label, not these letters. */
+    /* font-exception: logo artwork, the ring text is 10px so the ring can be 56px */
+    font: var(--ds-w-medium) 0.625rem / 1 var(--ds-font);
+    text-transform: uppercase;
+    transform: translate(calc(sin(var(--a)) * 28px), calc(cos(var(--a)) * -28px)) rotate(var(--a)) translate(-50%, -50%);
+  }
+
+  /* Calm mode: no spin. On hover the letters appear in the line at once. */
+  :global(html[data-calm]) .logo-ring.is-spinning {
+    animation: none;
+  }
+
+  .nav-list {
+    display: flex;
+    gap: var(--ds-space-5);
+  }
+
+  .nav-list a {
+    display: inline-block;
+    padding: var(--ds-space-2) var(--ds-space-1);
+    font: var(--ds-w-medium) var(--ds-size-small) / var(--ds-lh-title) var(--ds-font);
+    text-decoration: none;
+  }
+
+  .nav-list a:hover {
+    color: var(--ds-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+  }
+
+  /* Current page: one thick bar that stays. A bar, not a text underline: browsers drew the thick underline as two lines.
+     Hover on the other links is a thin underline, so the two look different. */
+  .nav-list a.is-here {
+    position: relative;
+    text-decoration: none;
+  }
+
+  .nav-list a.is-here::after {
+    content: '';
+    position: absolute;
+    inset: auto var(--ds-space-1) 0;
+    height: 4px;
+    background: var(--ds-current);
+  }
+
+  .menu-button {
+    display: none;
+    min-height: 44px;
+    padding: var(--ds-space-2) var(--ds-space-4);
+    border: 2px solid var(--ds-text);
+    border-radius: var(--ds-radius-s); /* the same as Button */
+    background: transparent;
+    color: var(--ds-text);
+    font: var(--ds-w-bold) var(--ds-size-small) / var(--ds-lh-title) var(--ds-font);
+    cursor: pointer;
+  }
+
+  /* Phone: collapse into a menu button.
+     Only after the script runs (data-menu-ready), so links still work without JS. */
+  @media (max-width: 47.99rem) {
+    .nav-list {
+      flex-direction: column;
+      gap: var(--ds-space-1);
+    }
+
+    /* 44px tall, the same as the Menu button, so links are easy to tap. */
+    .nav-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    [data-menu-ready] .menu-button {
+      display: inline-block;
+    }
+
+    /* Open menu: a full-width panel right under the header. */
+    [data-menu-ready] .nav-list {
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      z-index: 5;
+      padding: var(--ds-space-2) var(--ds-gutter) var(--ds-space-4);
+      background: var(--ds-bg);
+    }
+
+    [data-menu-ready] .nav-list:not(.is-open) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Logo: the ring's letters form one strip. On hover or keyboard focus:
+  //   1. Turn: the ring turns the short way (never more than half a circle) until the end
+  //      of the phrase is at the top, where it can leave.
+  //   2. Unwind: the strip leaves the ring through one long, soft bend into a line.
+  //      Letters keep their spacing and tilt with the path, so the text never folds.
+  //      Once the first letter is on the bend, the bend itself flattens, so the last
+  //      letters come down together on one smooth curve and end close to DK.
+  // Leaving winds the strip back, and the slow spin picks up from there.
+  const R = 28; // ring radius in px (matches the CSS)
+  // The path from the top of the ring down to the line, like an easy road bend:
+  // it follows the ring, slowly changes to the opposite curve (TURN_OVER px), then slowly
+  // straightens (STRAIGHTEN px). Nothing changes suddenly, so no word gets a kink.
+  // Longer = softer, but the line starts further from DK while it moves.
+  const TURN_OVER = 40;
+  const STRAIGHTEN = 60;
+  // If the end of the phrase has just passed the top of the ring (by up to this many px),
+  // the strip leaves from there. It is still on the ring, so there is no jump.
+  const HEAD_START = 7;
+  const START = 22; // px from DK's center to where the finished line starts
+  const TURN = 220; // ms for the longest turn (half a circle); shorter turns take less
+  const UNWIND = 600; // ms for the unwind
+  const LANDING = 150; // extra ms for the end of the unwind, so the first word lands softly
+  const TAU = Math.PI * 2;
+  // Progress (0 to 1) after t ms. Speeds up for ms / 2, then slows down for ms / 2 + extra.
+  // The power grows with the extra time, so the speed is the same where the two halves meet.
+  const ease = (t: number, ms: number, extra: number) => {
+    const half = ms / 2;
+    if (t < half) return (t / half) ** 3 / 2;
+    const slow = half + extra;
+    return 1 - Math.max(0, 1 - (t - half) / slow) ** ((3 * slow) / half) / 2;
+  };
+  const mix = (a: number, b: number, u: number) => a + (b - a) * u;
+  const soft = (u: number) => (1 - Math.cos(Math.PI * u)) / 2; // 0 to 1, slow at both ends
+
+  // Work out the path once, as a list of directions (tilt in radians) in tiny steps.
+  // onRing = px the path stays on the ring first. It is searched, so the drop is exactly R:
+  // from the top of the ring to DK's middle.
+  const STEPS = 240;
+  const makePath = (onRing: number) => {
+    const length = onRing + TURN_OVER + STRAIGHTEN;
+    const step = length / STEPS;
+    const back = (onRing + TURN_OVER / 2) / R / ((TURN_OVER + STRAIGHTEN) / 2); // opposite curve that ends flat
+    const tilts: number[] = [];
+    let tilt = 0;
+    let drop = 0;
+    let right = 0;
+    for (let i = 0; i < STEPS; i++) {
+      const s = (i + 0.5) * step;
+      const curve = s < onRing ? 1 / R
+        : s < onRing + TURN_OVER ? mix(1 / R, -back, soft((s - onRing) / TURN_OVER))
+        : -back * (1 - soft((s - onRing - TURN_OVER) / STRAIGHTEN));
+      tilts.push(tilt + (curve * step) / 2);
+      tilt += curve * step;
+      drop += Math.sin(tilts[i]) * step;
+      right += Math.cos(tilts[i]) * step;
+    }
+    return { length, step, tilts, drop, right };
+  };
+  let low = 0;
+  let high = R;
+  for (let i = 0; i < 30; i++) {
+    const middle = (low + high) / 2;
+    if (makePath(middle).drop < R) low = middle;
+    else high = middle;
+  }
+  const path = makePath(high);
+
+  // The path's points, from the top of the ring to the line. bend: 1 = full curve, 0 = flat.
+  // Its length and its right end stay the same while it flattens.
+  const pathPoints = (bend: number) => {
+    const points = [{ x: path.right, y: 0 }];
+    for (let i = STEPS - 1; i >= 0; i--) {
+      const next = points[points.length - 1];
+      points.push({
+        x: next.x - Math.cos(path.tilts[i] * bend) * path.step,
+        y: next.y - Math.sin(path.tilts[i] * bend) * path.step,
+      });
+    }
+    return points.reverse();
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-logo]').forEach((logo) => {
+    const ring = logo.querySelector<HTMLElement>('[data-logo-ring]');
+    const nav = logo.closest('.bar')?.querySelector('nav');
+    if (!ring || !nav) return;
+    const letters = [...ring.children] as HTMLElement[];
+    const n = letters.length;
+    const circle = TAU * R;
+    // Satoshi letters have different widths. So each letter gets its own place on the strip:
+    // the same small gap between all of them, and together they fill the ring exactly once.
+    let widths: number[] = [];
+    let gap = 0; // px between letters, on the ring and in the line
+    let spots: number[] = []; // px from the middle of the first letter to the middle of each letter
+    const measure = () => {
+      if (busy) return;
+      widths = letters.map((el) => parseFloat(getComputedStyle(el).width));
+      gap = (circle - widths.reduce((sum, w) => sum + w, 0)) / n;
+      let edge = -widths[0] / 2;
+      spots = widths.map((w) => {
+        const middle = edge + w / 2;
+        edge += w + gap;
+        return middle;
+      });
+      letters.forEach((el, i) => el.style.setProperty('--a', `${(spots[i] / circle) * 360}deg`));
+    };
+    const firstWord = 3; // letters 0–2 are the " · " divider
+
+    // Two numbers describe the whole motion. Only one of them changes at a time.
+    let offset = 0; // px along the ring until the end of the phrase is at the top. Minus = it is past the top.
+    let travel = 0; // px the strip has moved off the ring
+    let full = 0; // travel needed for the whole phrase to be in the line
+    let isOpen = false;
+    let frame = 0;
+    let busy = false; // true from the first hover until the strip is wound back
+
+    const calm = () => document.documentElement.hasAttribute('data-calm');
+
+    // Where a letter sits for a given track position t (0 = the top of the ring).
+    // Before the top it is on the ring, then on the path, then on the straight line.
+    // While the ring is only turning (travel = 0), every letter is on the ring.
+    const place = (el: HTMLElement, t: number, bend: number, points: { x: number; y: number }[], fade: number) => {
+      let x: number, y: number, turn: number;
+      if (t <= 0 || travel === 0) {
+        const phi = t / R;
+        x = Math.sin(phi) * R;
+        y = -Math.cos(phi) * R;
+        turn = ((((phi + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+      } else if (t < path.length) {
+        const i = Math.min(STEPS - 1, Math.floor(t / path.step));
+        const between = t / path.step - i;
+        x = mix(points[i].x, points[i + 1].x, between);
+        y = mix(points[i].y, points[i + 1].y, between);
+        turn = path.tilts[i] * bend;
+      } else {
+        x = path.right + t - path.length;
+        y = 0;
+        turn = 0;
+      }
+      el.style.transform = `translate(${x}px, ${y}px) rotate(${turn}rad) translate(-50%, -50%)`;
+      el.style.opacity = String(fade);
+    };
+
+    const draw = () => {
+      const at = (i: number) => travel - offset - (spots[n - 1] - spots[i]);
+      const fade = full ? 1 - Math.min(1, Math.max(0, travel - HEAD_START) / (full * 0.4)) : 1;
+      // How far the first letter of the phrase is from the top of the ring to its final place, 0 to 1.
+      const settled = full ? Math.min(1, Math.max(0, at(firstWord) / (full - (spots[n - 1] - spots[firstWord])))) : 0;
+      // The path flattens late, so the first letter passes above DK, not over it.
+      const bend = 1 - settled ** 3;
+      const points = pathPoints(bend);
+      letters.forEach((el, i) => place(el, at(i), bend, points, i < firstWord ? fade : 1));
+    };
+
+    // Move from 0 to 1 over ms (+ extra for a softer end), drawing each frame. A new move replaces the old one.
+    const animate = (ms: number, extra: number, set: (u: number) => void, done?: () => void) => {
+      cancelAnimationFrame(frame);
+      if (calm() || ms <= 0) {
+        set(1);
+        draw();
+        done?.();
+        return;
+      }
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(ms + extra, Math.max(0, now - t0));
+        set(ease(t, ms, extra));
+        draw();
+        if (t < ms + extra) frame = requestAnimationFrame(step);
+        else done?.();
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    const unwind = (to: number, done?: () => void) => {
+      const from = travel;
+      const part = Math.abs(to - from) / full;
+      animate(UNWIND * part, to > from ? LANDING * part : 0, (u) => { travel = from + (to - from) * u; }, done);
+    };
+
+    const turnThenUnwind = () => {
+      // Already partly off the ring (hover came back mid-way): carry on from there.
+      if (travel > 0) return unwind(full);
+      const from = offset;
+      if (from >= -HEAD_START) {
+        // Not past the leaving point yet: one smooth move, no stop.
+        const turnTime = TURN * Math.max(0, from) / (Math.PI * R);
+        animate(turnTime + UNWIND, LANDING, (u) => {
+          const moved = (from + full) * u;
+          offset = Math.max(0, from - moved);
+          travel = Math.max(0, moved - from);
+        });
+      } else {
+        // Past the leaving point: turn back to it first, then unwind.
+        const turnTime = TURN * (-HEAD_START - from) / (Math.PI * R);
+        animate(turnTime, 0, (u) => { offset = mix(from, -HEAD_START, u); }, () => {
+          offset = 0;
+          travel = HEAD_START;
+          unwind(full);
+        });
+      }
+    };
+
+    // Only open when the whole line fits before the menu. Otherwise the ring keeps spinning.
+    const fits = () => {
+      const lineLength = spots[n - 1] - spots[firstWord] + (widths[firstWord] + widths[n - 1]) / 2;
+      const center = logo.querySelector('.logo-mark')!.getBoundingClientRect();
+      const lineEnd = center.left + center.width / 2 + START + lineLength;
+      return lineEnd + 8 < nav.getBoundingClientRect().left;
+    };
+
+    const open = () => {
+      if (isOpen) return;
+      if (!busy) {
+        if (!fits()) return;
+        // Freeze the spin and read where it stopped (0 to 1 of a full turn).
+        const spun = Number(ring.getAnimations()[0]?.effect?.getComputedTiming().progress) || 0;
+        ring.classList.remove('is-spinning');
+        ring.style.animationDelay = '';
+        // How far the last letter is from the top, going clockwise. More than half a circle
+        // from the leaving point? Then it is closer the other way, so count it as past the top (minus).
+        const lastPlace = (spun * circle + spots[n - 1]) % circle;
+        offset = (circle - lastPlace) % circle;
+        if (offset + HEAD_START > circle / 2) offset -= circle;
+        travel = 0;
+        const lineStart = START + widths[firstWord] / 2; // the middle of the first letter
+        // Stop when the last letter of the phrase reaches its place in the line.
+        full = lineStart - path.right + path.length + spots[n - 1] - spots[firstWord];
+        busy = true;
+        draw();
+      }
+      isOpen = true;
+      turnThenUnwind();
+    };
+
+    const close = () => {
+      if (!isOpen || logo.matches(':hover') || logo.matches(':focus-visible')) return;
+      isOpen = false;
+      unwind(0, () => {
+        // The strip is back on the ring: hand it to the slow spin at the angle it has now.
+        const spun = ((((-offset - spots[n - 1]) / circle) % 1) + 1) % 1;
+        letters.forEach((el) => { el.style.transform = ''; el.style.opacity = ''; });
+        ring.style.animationDelay = `${-spun * 20}s`;
+        ring.classList.add('is-spinning');
+        busy = false;
+      });
+    };
+
+    // Measure now, and again when Satoshi has loaded.
+    measure();
+    document.fonts.ready.then(measure);
+
+    logo.addEventListener('mouseenter', open);
+    logo.addEventListener('mouseleave', close);
+    logo.addEventListener('focus', () => { if (logo.matches(':focus-visible')) open(); });
+    logo.addEventListener('blur', close);
+  });
+
+  // Mobile menu: button toggles the list. Escape closes it and returns focus.
+  // Runs once per nav, because the catalog page shows a second one.
+  document.querySelectorAll<HTMLElement>('[data-nav]').forEach((header) => {
+    const button = header.querySelector<HTMLButtonElement>('[data-menu-button]');
+    const list = header.querySelector<HTMLUListElement>('[data-menu-list]');
+    if (!button || !list) return;
+
+    header.setAttribute('data-menu-ready', '');
+
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      list.classList.toggle('is-open', open);
+    };
+
+    button.addEventListener('click', () => {
+      setOpen(button.getAttribute('aria-expanded') !== 'true');
+    });
+
+    header.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        button.focus();
+      }
+    });
+
+    // Close after choosing a link (matters for #about on the home page).
+    list.addEventListener('click', (event) => {
+      if (event.target instanceof HTMLAnchorElement) setOpen(false);
+    });
+  });
+</script>

@@ -1,0 +1,33 @@
+---
+/* Chip: a toggle button. "On" shows a check mark, not just a color change.
+   Put chips inside an element with data-chip-group to make them single-choice
+   (clicking one turns the others off). Without a group, each chip toggles alone. */
+interface Props {
+  pressed?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+const { pressed = false, class: extra, ...rest } = Astro.props;
+---
+<button class:list={['ds-chip', extra]} type="button" aria-pressed={String(pressed)} data-chip {...rest}><slot /></button>
+
+<style is:global>
+  .ds-chip{display:inline-flex;align-items:center;gap:var(--ds-space-2);min-height:36px;padding:var(--ds-space-1) var(--ds-space-4);border-radius:var(--ds-radius-pill);border:var(--ds-border-width) solid var(--ds-border-strong);background:var(--ds-surface);color:var(--ds-text);font:var(--ds-w-medium) var(--ds-size-small)/var(--ds-lh-title) var(--ds-font);cursor:pointer}
+  .ds-chip:hover{background:var(--ds-selected)}
+  .ds-chip[aria-pressed="true"]{background:var(--ds-text);border-color:var(--ds-text);color:var(--ds-surface)}
+  .ds-chip[aria-pressed="true"]::before{content:"";width:.5em;height:.9em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+</style>
+
+<script>
+  // One listener for every chip on the page. Calm-mode chips handle themselves.
+  document.addEventListener('click', (e) => {
+    const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-chip]:not([data-calm-btn])');
+    if (!chip) return;
+    const group = chip.closest('[data-chip-group]');
+    if (group) {
+      group.querySelectorAll('[data-chip]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    } else {
+      chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'));
+    }
+  });
+</script>

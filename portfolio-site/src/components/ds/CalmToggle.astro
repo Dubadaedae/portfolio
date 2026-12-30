@@ -1,0 +1,21 @@
+---
+/* Calm toggle: lets visitors turn motion off (or back on).
+   The starting state comes from the script in BaseLayout.astro. */
+import Chip from './Chip.astro';
+---
+<div class="ds-calm" role="group" aria-label="Motion">
+  <Chip data-calm-btn="0">Motion on</Chip>
+  <Chip data-calm-btn="1">Calm</Chip>
+</div>
+
+<style is:global>
+  .ds-calm{display:flex;gap:var(--ds-space-2);flex-wrap:wrap}
+</style>
+
+<script>
+  import { isCalm, applyCalm } from '../../lib/flows';
+  applyCalm(isCalm()); // show the current mode; don't save it
+  document.querySelectorAll<HTMLElement>('[data-calm-btn]').forEach((b) =>
+    b.addEventListener('click', () => applyCalm(b.dataset.calmBtn === '1')),
+  );
+</script>

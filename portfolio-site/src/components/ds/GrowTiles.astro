@@ -1,0 +1,45 @@
+---
+/* GrowTiles: a bento of five Tiles that show only a title. Their order decides their width: 7 + 5, then 3 + 4 + 5 of 12 spaces.
+   On a phone or in a narrow window: the first fills a row, then two halves per row.
+   The chosen one shows its text: it grows down, and the smaller ones also get wider. The others keep their size and only move.
+   Behavior: lib/grow.ts. Look: grow.css. Both are shared with GrowStack, the same bento with photos.
+   Hover, keyboard focus or tap. "Expand all" opens every tile. Without JavaScript, every tile shows its text.
+   A tile may have one link under its text. It only works while the tile is open. */
+import './grow.css';
+import type { ComponentProps } from 'astro/types';
+import Tile from './Tile.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import TextLink from './TextLink.astro';
+import type { IconName } from '../../data/icons';
+import { about, site } from '../../data/site';
+
+export interface GrowTile { title: string; text: string; tone: ComponentProps<typeof Tile>['tone']; icon: IconName; link?: { text: string; href: string } }
+interface Props { tiles: GrowTile[]; id?: string }
+const { tiles, id = 'grow' } = Astro.props;
+// Slot "title": a heading above the sentence. The tile titles then go one level lower.
+const H = Astro.slots.has('title') ? 'h4' : 'h3';
+---
+<div class="ds-grow-wrap" data-grow data-grow-tiles>
+  <slot name="title" />
+  <div class="ds-grow__hint">
+    <p class="ds-grow__words">{about.hintText}</p>
+    <Button variant="ghost" data-grow-all data-more={about.showAllText} data-less={about.showLessText}>{about.showAllText}</Button>
+  </div>
+  <div class="ds-grow">
+    {tiles.map(({ title, text, tone, icon, link }, i) => (
+      <Tile tone={tone} class="ds-grow__tile">
+        <H class="ds-tile__word ds-grow__title"><Icon name={icon} /><button type="button" aria-controls={`${id}-${i}`}>{title}</button></H>
+        <div class="ds-grow__body" id={`${id}-${i}`}>
+          <p>{text}</p>
+          {link && <TextLink href={link.href} target="_blank" rel="noopener">{link.text}<span class="visually-hidden"> {site.newTabText}</span></TextLink>}
+        </div>
+      </Tile>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { grow } from '../../lib/grow';
+  document.querySelectorAll<HTMLElement>('[data-grow-tiles]').forEach((wrap) => grow(wrap, 'tiles'));
+</script>

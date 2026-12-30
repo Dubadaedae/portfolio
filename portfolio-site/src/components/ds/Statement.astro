@@ -1,0 +1,16 @@
+---
+/* Statement. One sentence that sums Dae up, in body size, with bold key words.
+   Write the sentence as plain text, and put two stars around key words: **the words**.
+   Key words are bold but not underlined: an underline on this site means a link. */
+interface Props { text: string }
+const parts = Astro.props.text.split('**');
+if (parts.length % 2 === 0) throw new Error('Statement: a key word needs two stars before it and two stars after it.');
+---
+<p class="ds-statement">{parts.map((words, i) => i % 2 ? <strong>{words.split(/(\S+-\S+)/).map((w, j) => j % 2 ? <span class="ds-statement__whole">{w}</span> : w)}</strong> : <Fragment>{words}</Fragment>)}</p>
+
+<style is:global>
+  .ds-statement{margin:0;max-width:var(--ds-read-max);font:var(--ds-w-regular) var(--ds-size-body)/var(--ds-lh-body) var(--ds-font);text-wrap:pretty}
+  /* A word with a hyphen (AI-assisted) stays on one line. */
+  .ds-statement__whole{white-space:nowrap}
+  .ds-statement strong{color:var(--ds-text);font-weight:var(--ds-w-bold)}
+</style>

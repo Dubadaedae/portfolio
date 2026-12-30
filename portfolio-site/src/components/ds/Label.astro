@@ -1,0 +1,13 @@
+---
+/* Label: the small "eyebrow" above a heading. Satoshi 18px, heavy, ink: the same as the line above the home title. Written in normal case. */
+interface Props {
+  as?: 'span' | 'p' | 'div';
+  class?: string;
+}
+const { as: Tag = 'span', class: extra } = Astro.props;
+---
+<Tag class:list={['ds-label', extra]}><slot /></Tag>
+
+<style is:global>
+  .ds-label{display:block;font:var(--ds-w-heavy) var(--ds-size-body)/var(--ds-lh-title) var(--ds-font);color:var(--ds-text)}
+</style>

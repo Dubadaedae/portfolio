@@ -1,0 +1,125 @@
+---
+// About section on the home page. The words come from ../content/about/:
+// content.md. Part 1: Dae as a designer (sentence and three big statements). Part 2: Dae as a person (a bento with photos and short texts).
+import { getEntry } from 'astro:content';
+import { about, site } from '../data/site';
+import Button from './ds/Button.astro';
+import Icon from './ds/Icon.astro';
+import IdeaRows from './ds/IdeaRows.astro';
+import SectionHead from './ds/SectionHead.astro';
+import OpenBento from './ds/OpenBento.astro';
+import OpenTile from './ds/OpenTile.astro';
+import Statement from './ds/Statement.astro';
+import PhotoTile from './ds/PhotoTile.astro';
+import TextLink from './ds/TextLink.astro';
+
+const bio = await getEntry('about', 'content');
+if (!bio?.data.title || !bio.data.statement || !bio.data.photoTiles.length) throw new Error('No About content. Check the files in ../content/about/.');
+const { powers, photoTiles, infoTiles } = bio.data;
+
+const links = [
+  { title: about.resumeText, href: about.resumeUrl, icon: 'file-text', variant: 'primary' },
+  { title: site.linkedinText, href: site.linkedinUrl, icon: 'brand-linkedin', variant: 'secondary' },
+] as const;
+---
+
+<section id="about" class="section section--roomy about" aria-labelledby="about-heading">
+  <div class="container">
+    <div class="head">
+      <SectionHead id="about-heading" size="h3" title={bio.data.title} />
+      <ul class="links plain-list">
+        {links.map(({ title, href, icon, variant }) => (
+          <li><Button variant={variant} href={href} target="_blank" rel="noopener"><Icon name={icon} /><span>{title}<span class="visually-hidden"> {site.newTabText}</span></span></Button></li>
+        ))}
+      </ul>
+    </div>
+    <div class="parts">
+      <div>
+        <div class="powers">
+          <h3 class="t-h4">{bio.data.skillsTitle}</h3>
+          <Statement text={bio.data.statement} />
+        </div>
+        <IdeaRows ideas={powers} />
+      </div>
+      <div>
+        <h3 class="t-h4 outside">{bio.data.subtitle}</h3>
+        <OpenBento wide="right">
+          {/* One Fragment per slot: Astro keeps only the last item of a list when each item has its own slot. */}
+          <Fragment slot="left">
+            {infoTiles.map(({ title, icon, tone, text, list, links: linkList }) => (
+              <OpenTile title={title} icon={icon} tone={tone}>
+                {text && <p>{text}</p>}
+                {list.length > 0 && <ul class="ds-open__list">{list.map((line) => <li>{line}</li>)}</ul>}
+                {linkList.length > 0 && (
+                  <ul class="plain-list">
+                    {linkList.map((l) => <li><TextLink href={l.href} target="_blank" rel="noopener">{l.text}<span class="visually-hidden"> {site.newTabText}</span></TextLink></li>)}
+                  </ul>
+                )}
+              </OpenTile>
+            ))}
+          </Fragment>
+          <Fragment slot="right">
+            {photoTiles.map(({ title, tone, text, link, photos: list }) => (
+              <PhotoTile title={title} tone={tone} photos={list}>
+                <p>{text} {link && <TextLink href={link.href} target="_blank" rel="noopener">{link.text}<span class="visually-hidden"> {site.newTabText}</span></TextLink>}</p>
+              </PhotoTile>
+            ))}
+          </Fragment>
+        </OpenBento>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    /* The sticky nav must not cover the heading when the menu link jumps here. */
+    scroll-margin-top: var(--ds-space-8);
+  }
+
+  /* The end of the page gets the most room. */
+  .about.section--roomy {
+    padding-bottom: var(--ds-space-10);
+  }
+
+  @media (min-width: 48rem) {
+    .about.section--roomy {
+      padding-bottom: calc(var(--ds-space-10) + var(--ds-space-8));
+    }
+  }
+
+  .parts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-8);
+  }
+
+  /* The two buttons sit at the right end of the title row. On a phone, they sit under the title. */
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-4) var(--ds-space-5);
+    margin-bottom: var(--ds-space-7);
+  }
+
+  .head :global(.ds-section-head) {
+    margin-bottom: 0;
+  }
+
+  .links {
+    display: flex;
+    gap: var(--ds-space-3);
+  }
+
+  .outside {
+    margin-bottom: var(--ds-space-5);
+  }
+
+  .powers {
+    display: grid;
+    margin-bottom: var(--ds-space-5);
+    gap: var(--ds-space-5);
+  }
+</style>

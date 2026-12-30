@@ -1,0 +1,175 @@
+---
+// One work row: title → description → "Take a look". Same on the home and Work pages.
+// Thumbnail on the right; on phone it goes on top (decided 2026-11-14).
+// The whole row opens the case study in the same tab. There is only one link (the title),
+// stretched over the row, so keyboard users get one Tab stop per row.
+// The words sit above that link, so people can select them. The script opens the case study on a click on the words,
+// but not when the person just selected text.
+import type { CaseStudy } from '../data/caseStudies';
+import { workRow } from '../data/site';
+import ImageFrame from './ds/ImageFrame.astro';
+import Button from './ds/Button.astro';
+
+interface Props {
+  study: CaseStudy;
+}
+const { study } = Astro.props;
+---
+
+<div class="line">
+<article class="work-row" data-work-row>
+  <div class="text">
+    <h3 class="t-h4 title"><a href={`/work/${study.slug}`} draggable="false"><span class="words">{study.title}</span></a></h3>
+    {study.summary.length > 1
+      ? <ul class="desc bullets words">{study.summary.map((line) => <li>{line}</li>)}</ul>
+      : <p class="desc words">{study.summary[0]}</p>}
+    {/* Not a second link: the title link covers it. Screen readers already hear the title as the link. */}
+    <p class="open words" aria-hidden="true"><Button as="span">{workRow.openText}</Button></p>
+  </div>
+  <ImageFrame class="thumb" src={study.thumbnail?.src} alt={study.thumbnail?.alt} placeholder="Thumbnail" note="Abstract only for confidential work" />
+</article>
+</div>
+
+<style>
+  /* The line above the row. */
+  .line {
+    border-top: 1px solid var(--ds-border);
+  }
+
+  /* Phone: thumbnail on top, then the text column. */
+  .work-row {
+    position: relative; /* the stretched link covers this box */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-5);
+    padding-block: var(--ds-space-6);
+    border-radius: var(--ds-radius-s);
+  }
+
+  .work-row :global(.thumb) {
+    order: -1;
+  }
+
+  .text {
+    display: grid;
+    gap: var(--ds-space-2);
+    min-width: 0;
+  }
+
+  .title a {
+    color: var(--ds-text);
+    text-decoration: none;
+  }
+
+  /* The title link stretches over the whole row, so a click anywhere opens the case study. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* The words are above the stretched link, so they can be selected. */
+  .words {
+    position: relative;
+    z-index: 2;
+    cursor: pointer;
+    user-select: text;
+  }
+
+  .open {
+    justify-self: start;
+    margin-top: var(--ds-space-3);
+    margin-bottom: 0;
+  }
+
+  /* Mouse anywhere on the row: only the image grows, 4%.
+     The title, the description and the button never move, so the button is easy to click.
+     Mouse on the image itself: it also tilts a little to that side. The script sets --tilt, from -1 (left) to 1 (right). */
+  .work-row :global(.thumb .ds-frame__media) {
+    transition: transform calc(var(--ds-dur-ui) * 2) var(--ds-ease);
+  }
+
+  /* Only with a mouse: on a touch screen, hover would stay on after a tap. */
+  @media (hover: hover) {
+    .work-row:hover :global(.thumb .ds-frame__media) {
+      transform: perspective(800px) scale(1.04) rotateY(calc(var(--tilt, 0) * 4deg));
+    }
+  }
+
+  /* Calm mode: nothing grows or tilts. */
+  :global(html[data-calm]) .work-row :global(.thumb .ds-frame__media) {
+    transform: none !important;
+  }
+
+  /* Keyboard focus: the ring goes around the whole row, not just the title.
+     The image does not grow here: it would cover the ring. */
+  .title a:focus-visible {
+    box-shadow: none;
+  }
+
+  .work-row:has(.title a:focus-visible) {
+    box-shadow: var(--ds-focus-ring);
+  }
+
+  .desc {
+    margin-top: var(--ds-space-2);
+  }
+
+  .bullets {
+    display: grid;
+    gap: var(--ds-space-1);
+    margin-bottom: 0;
+    padding-left: var(--ds-space-4);
+    list-style: '-  '; /* a short hyphen, not a long dash (Dae) */
+  }
+
+  /* Desktop: text on the left, thumbnail on the right. The image is the bigger part: the work comes first. */
+  @media (min-width: 48rem) {
+    .work-row {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(var(--ds-space-5), 4vw, var(--ds-space-7));
+      align-items: center;
+    }
+
+    .work-row :global(.thumb) {
+      order: 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-work-row]').forEach((row) => {
+    const link = row.querySelector<HTMLAnchorElement>('.title a')!;
+    const thumb = row.querySelector<HTMLElement>('.thumb')!;
+
+    // Tilt: the stretched link lies over the image, so check where the mouse is instead of asking the image.
+    row.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      const box = thumb.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      const onImage = x >= 0 && x <= 1 && y >= 0 && y <= 1;
+      thumb.style.setProperty('--tilt', onImage ? (x * 2 - 1).toFixed(2) : '0');
+    });
+    row.addEventListener('pointerleave', () => thumb.style.setProperty('--tilt', '0'));
+
+    /** True when text in this row is selected now. */
+    const hasSelection = () => {
+      const selection = getSelection();
+      return !!selection && !selection.isCollapsed && selection.toString().trim() !== '' && selection.containsNode(row, true);
+    };
+
+    row.addEventListener('click', (event) => {
+      // detail 0 = keyboard. Enter always opens the page.
+      if (event.detail > 0 && hasSelection()) {
+        event.preventDefault();
+        return;
+      }
+      if (link.contains(event.target as Node)) return; // the browser opens the link itself
+      // A click on the description: pass it on to the link, with the same keys, so Ctrl or Cmd + click opens a new tab.
+      const { ctrlKey, metaKey, shiftKey, altKey } = event;
+      link.dispatchEvent(new MouseEvent('click', { bubbles: false, cancelable: true, view: window, ctrlKey, metaKey, shiftKey, altKey }));
+    });
+  });
+</script>

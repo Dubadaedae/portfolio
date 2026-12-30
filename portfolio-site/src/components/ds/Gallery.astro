@@ -1,0 +1,129 @@
+---
+/* Gallery: the full-screen view of a group of photos. The page gets dark behind one big photo, with arrows beside it. It loops.
+   Arrow buttons, arrow keys or swipe. Close with the x, Esc, or a click anywhere outside the photo.
+   Nothing shows until something opens it: give any element data-gallery-open="the id" and data-gallery-at="0" (which photo).
+   Used by PhotoTile and by the Play page (with PhotoCard).
+   photos: name and kind are optional. With a name, they show under the photo.
+   Splide (the package @splidejs/splide) does the sliding and swiping. The look is ours: only its
+   basic layout styles are loaded, not its theme. */
+import '@splidejs/splide/css/core';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import IconButton from './IconButton.astro';
+import { photos as words } from '../../data/site';
+
+interface Props { id: string; title: string; photos: { src: ImageMetadata; alt: string; name?: string; kind?: string }[] }
+const { id, title, photos } = Astro.props;
+const BIG = 1200; // height of the photos: sharp on most screens
+---
+<dialog class="ds-gallery" id={id} aria-label={title}>
+  <div class="ds-gallery__bar">
+    <p><b>{title}</b> <span data-gallery-count></span></p>
+    <IconButton icon="x" label={words.closeText} data-gallery-close />
+  </div>
+  <div class="splide ds-gallery__slides">
+    <div class="splide__track">
+      <ul class="splide__list">
+        {photos.map(({ src, alt, name, kind }) => {
+          const height = Math.min(BIG, src.height);
+          return <li class="splide__slide" data-name={name} data-kind={kind}><Image src={src} alt={alt} layout="none" height={height} width={Math.round((height * src.width) / src.height)} /></li>;
+        })}
+      </ul>
+    </div>
+  </div>
+  {photos.some(({ name }) => name) && <p class="ds-gallery__caption" aria-live="polite"><b data-gallery-name></b><span data-gallery-kind></span></p>}
+  <IconButton icon="chevron-left" label={words.previousText} class="ds-gallery__step" data-gallery-step="-1" />
+  <IconButton icon="chevron-right" label={words.nextText} class="ds-gallery__step" data-gallery-step="1" />
+</dialog>
+
+<style is:global>
+  .ds-gallery{--edge:max(var(--ds-gutter),50% - 32rem);width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0 0 var(--ds-space-5);border:0;background:color-mix(in srgb,var(--ds-text) 90%,transparent);color:var(--ds-surface)}
+  .ds-gallery::backdrop{background:none}
+  .ds-gallery[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+  .ds-gallery__bar{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-4);padding:var(--ds-space-4) var(--edge)}
+  .ds-gallery__bar p{margin:0}
+  .ds-gallery__bar b{font-weight:var(--ds-w-bold)}
+  .ds-gallery__bar span{margin-left:var(--ds-space-2);white-space:nowrap}
+  /* White inside, so the ring shows on the dark page. */
+  .ds-gallery .ds-iconbtn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ds-text),0 0 0 5px var(--ds-surface)}
+  .ds-gallery__caption{display:grid;padding:var(--ds-space-3) var(--ds-gutter) 0;text-align:center}
+  .ds-gallery__caption b{font-weight:var(--ds-w-bold)}
+  .ds-gallery__caption span{font-size:var(--ds-size-small);line-height:var(--ds-lh-small)}
+  .ds-gallery__slides,.ds-gallery__slides .splide__track{min-width:0;height:100%}
+  /* space-exception: 44px is the width of the arrow buttons, so photos never go under them */
+  .ds-gallery__slides .splide__slide{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;height:100%;padding-inline:calc(var(--ds-gutter) + 44px + var(--ds-space-4))}
+  /* The box of the photo is the photo itself, so a click beside it is outside. */
+  .ds-gallery__slides img{display:block;width:auto;height:auto;max-width:min(100%,52rem);max-height:100%;border-radius:var(--ds-radius-m)}
+  .ds-gallery__step{position:absolute;top:50%;translate:0 -50%}
+  .ds-gallery__step[data-gallery-step="-1"]{left:var(--edge)}
+  .ds-gallery__step[data-gallery-step="1"]{right:var(--edge)}
+  /* Phone: the photo uses the full width, and the arrows sit on it. */
+  @media (max-width: 47.99rem){
+    .ds-gallery__slides .splide__slide{padding-inline:var(--ds-gutter)}
+    .ds-gallery__step[data-gallery-step="-1"]{left:calc(var(--ds-gutter) + var(--ds-space-2))}
+    .ds-gallery__step[data-gallery-step="1"]{right:calc(var(--ds-gutter) + var(--ds-space-2))}
+  }
+  html:has(.ds-gallery[open]){overflow:hidden}
+</style>
+
+<script>
+  import { Splide } from '@splidejs/splide';
+  import { isCalm } from '../../lib/flows';
+
+  const EASE = 'var(--ds-ease)';
+  const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const ui = parseFloat(token('--ds-dur-ui')) || 160;
+  const speed = (times: number) => (isCalm() ? 0 : ui * times);
+
+  document.querySelectorAll<HTMLDialogElement>('.ds-gallery').forEach((dialog) => {
+    const slides = dialog.querySelector<HTMLElement>('.ds-gallery__slides')!;
+    const count = dialog.querySelector<HTMLElement>('[data-gallery-count]')!;
+    const steps = [...dialog.querySelectorAll<HTMLElement>('[data-gallery-step]')];
+    const name = dialog.querySelector<HTMLElement>('[data-gallery-name]');
+    const kind = dialog.querySelector<HTMLElement>('[data-gallery-kind]');
+    const title = dialog.getAttribute('aria-label') ?? '';
+
+    // The gallery: a new Splide each time it opens, because it needs its real size.
+    let big: Splide | undefined;
+    const open = (start: number) => {
+      // The page behind must not jump when its scrollbar goes away.
+      document.body.style.paddingRight = `${innerWidth - document.documentElement.clientWidth}px`;
+      dialog.showModal();
+      big = new Splide(slides, {
+        type: 'loop', start, arrows: false, pagination: false, keyboard: false, speed: speed(3), easing: EASE, reducedMotion: {}, label: title,
+        flickMaxPages: 0.5, // one swipe = one photo
+      });
+      const update = (at: number) => {
+        count.textContent = `${at + 1} / ${big!.length}`;
+        const { slide } = big!.Components.Slides.getAt(at)!;
+        if (name) name.textContent = slide.dataset.name ?? '';
+        if (kind) kind.textContent = slide.dataset.kind ?? '';
+        // Load the photos on both sides, so no empty photo slides in.
+        big!.Components.Slides.get().forEach(({ index, slide }) => {
+          if (Math.abs(index - at) < 2) slide.querySelector('img')!.loading = 'eager';
+        });
+      };
+      big.on('move', update);
+      big.mount();
+      update(start);
+    };
+    const step = (by: string | undefined) => big?.go(by === '1' ? '>' : '<');
+
+    document.querySelectorAll<HTMLElement>(`[data-gallery-open="${dialog.id}"]`).forEach((opener) => opener.addEventListener('click', () => open(Number(opener.dataset.galleryAt ?? 0))));
+    steps.forEach((b) => b.addEventListener('click', () => step(b.dataset.galleryStep)));
+    dialog.querySelector('[data-gallery-close]')!.addEventListener('click', () => dialog.close());
+    // A click beside the photo closes too. A swipe that starts or ends there does not.
+    let down = [0, 0];
+    dialog.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; }, true);
+    dialog.addEventListener('click', (e) => {
+      const swiped = Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8;
+      if (!swiped && !(e.target as HTMLElement).closest('img, button')) dialog.close();
+    });
+    dialog.addEventListener('close', () => { big?.destroy(true); big = undefined; document.body.style.paddingRight = ''; });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      step(e.key === 'ArrowRight' ? '1' : '-1');
+    });
+  });
+</script>

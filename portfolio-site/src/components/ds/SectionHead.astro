@@ -1,0 +1,29 @@
+---
+/* Section heading: label → big heading → one short sentence.
+   level sets the real heading tag (h2 for page sections).
+   size sets how big it looks. Default: level 1 = hero, 2 = h2, 3 = h3.
+   Use size only when the look must differ from the level, e.g. a case study title
+   is the page's h1 but uses the h2 size, so it stays smaller than the home hero. */
+import Label from './Label.astro';
+interface Props {
+  label?: string;
+  title: string;
+  sub?: string;
+  level?: 1 | 2 | 3;
+  size?: 'hero' | 'h2' | 'h3' | 'h4';
+  id?: string;
+}
+const { label, title, sub, level = 2, size, id } = Astro.props;
+const H = `h${level}` as 'h1' | 'h2' | 'h3';
+const sizeClass = `t-${size ?? (level === 1 ? 'hero' : level === 2 ? 'h2' : 'h3')}`;
+---
+<header class="ds-section-head">
+  {label && <Label>{label}</Label>}
+  <H class={sizeClass} id={id}>{title}<slot name="after-title" /></H>
+  {sub && <p class="ds-section-head__sub">{sub}</p>}
+</header>
+
+<style is:global>
+  .ds-section-head{display:grid;gap:var(--ds-space-3);margin-bottom:var(--ds-space-6);justify-items:start}
+  .ds-section-head__sub{max-width:60ch}
+</style>

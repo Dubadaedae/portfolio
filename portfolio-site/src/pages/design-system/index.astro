@@ -1,0 +1,773 @@
+---
+/* Design system catalog: the "storybook" for this site.
+   Hidden: not in the menu, and noindex asks search engines to skip it.
+   Every example below is the REAL component. The sentences around it are written by hand: update them when a component changes.
+   Order: parts that are on the site first, then parts that are kept but not used.
+   To change a part: open the file named under "Edit:", save, and this page reloads. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Example from '../../components/catalog/Example.astro';
+import Label from '../../components/ds/Label.astro';
+import Button from '../../components/ds/Button.astro';
+import IconButton from '../../components/ds/IconButton.astro';
+import TextLink from '../../components/ds/TextLink.astro';
+import Tag from '../../components/ds/Tag.astro';
+import Chip from '../../components/ds/Chip.astro';
+import SectionHead from '../../components/ds/SectionHead.astro';
+import Field from '../../components/ds/Field.astro';
+import ChoiceGroup from '../../components/ds/ChoiceGroup.astro';
+import Table from '../../components/ds/Table.astro';
+import ImageFrame from '../../components/ds/ImageFrame.astro';
+import Tile from '../../components/ds/Tile.astro';
+import GrowTiles from '../../components/ds/GrowTiles.astro';
+import Icon from '../../components/ds/Icon.astro';
+import { iconNames, solidIconNames } from '../../data/icons';
+import SolidIcon from '../../components/ds/SolidIcon.astro';
+import OpenTile from '../../components/ds/OpenTile.astro';
+import LinkBox from '../../components/ds/LinkBox.astro';
+import PagePreview from '../../components/ds/PagePreview.astro';
+import OpenBento from '../../components/ds/OpenBento.astro';
+import IdeaRows from '../../components/ds/IdeaRows.astro';
+import Statement from '../../components/ds/Statement.astro';
+import Carousel from '../../components/ds/Carousel.astro';
+import GrowStack from '../../components/ds/GrowStack.astro';
+import InfoTile from '../../components/ds/InfoTile.astro';
+import PhotoTile from '../../components/ds/PhotoTile.astro';
+import Gallery from '../../components/ds/Gallery.astro';
+import PhotoCard from '../../components/ds/PhotoCard.astro';
+import ProjectCard from '../../components/ds/ProjectCard.astro';
+import SkillList from '../../components/ds/SkillList.astro';
+import Bento from '../../components/ds/Bento.astro';
+import HeroTile from '../../components/ds/HeroTile.astro';
+import { home } from '../../data/site';
+import Metric from '../../components/ds/Metric.astro';
+import Flow from '../../components/ds/Flow.astro';
+import Route from '../../components/ds/Route.astro';
+import Decision from '../../components/ds/Decision.astro';
+import CalmToggle from '../../components/ds/CalmToggle.astro';
+import MainNav from '../../components/MainNav.astro';
+import Footer from '../../components/Footer.astro';
+import Hero from '../../components/Hero.astro';
+import WorkRow from '../../components/WorkRow.astro';
+import CaseStudyHead from '../../components/CaseStudyHead.astro';
+import Prose from '../../components/ds/Prose.astro';
+import { getEntry } from 'astro:content';
+import { caseStudies } from '../../data/caseStudies';
+
+const D = 'src/components/ds/';
+const insa = (await getEntry('caseStudies', 'insa'))!;
+const insaStudy = caseStudies.find((study) => study.content === 'insa')!;
+
+/** Parts that are on the site now. */
+const nav = [
+  ['color', 'Color'], ['contrast', 'Contrast'], ['type', 'Type'], ['space', 'Space'], ['icon', 'Icons'],
+  ['button', 'Button'], ['link', 'Link'], ['heading', 'Heading'], ['frame', 'Image'], ['tile', 'Tile'],
+  ['nav', 'Nav'], ['footer', 'Footer'], ['calm', 'Calm mode'],
+  ['hero', 'Hero'], ['work', 'Work row'], ['statement', 'Statement'], ['ideas', 'Idea rows'], ['open', 'Open tiles'], ['photo-tile', 'Photo tile'],
+  ['case', 'Case study'], ['flows', 'Flows'], ['cards', 'Photo & project card'],
+];
+/** Parts that work, but no page uses them. */
+const kept = [
+  ['metric', 'Metric'], ['decision', 'Decision'], ['route', 'Route'], ['table', 'Table'], ['inputs', 'Inputs'], ['tag', 'Tag & chip'],
+  ['bento', 'Hero bento'], ['info', 'Info tile'], ['grow', 'Growing tiles'], ['grow-stack', 'Tiles with photos'],
+  ['linkbox', 'Link box'], ['preview', 'Page preview'], ['carousel', 'Carousel'], ['skills', 'Skills'],
+];
+
+const aboutPhotos = (await getEntry('about', 'content'))?.data.photoTiles[0]?.photos ?? [];
+
+const playData = (await getEntry('play', 'content'))!.data;
+const samplePieces = playData.sculptures.pieces.slice(0, 3);
+
+const swatches = [
+  ['--ds-bg', 'Page'], ['--ds-surface', 'Cards'], ['--ds-subtle', 'Subtle fill'], ['--ds-text', 'Text'],
+  ['--ds-text-muted', 'Muted text'], ['--ds-border', 'Hairline'], ['--ds-border-strong', 'Input border'], ['--ds-border-tile', 'White tile border'], ['--ds-border-on-mist', 'Hairline on gray'],
+  ['--ds-action', 'Main button'], ['--ds-action-hover', 'Main button, hover'], ['--ds-action-2-hover', 'Secondary button, hover'], ['--ds-link', 'Link, focus'], ['--ds-selected', 'Hover, selected'], ['--ds-current', 'Current page, in the menu'],
+  ['--ds-block-emerald', 'Block'], ['--ds-block-sapphire', 'Block'], ['--ds-block-amethyst', 'Block'],
+  ['--ds-block-citrine', 'Block'], ['--ds-block-lavender', 'Block'], ['--ds-block-wash', 'Block, quiet'], ['--ds-block-mist', 'Section background'],
+  ['--ds-block-ink', 'Menu, footer'],
+  ['--ds-before-1', 'Before'], ['--ds-before-2', 'Before'], ['--ds-before-3', 'Before'], ['--ds-before-4', 'Before'],
+  ['--ds-draw-emerald', 'Thin line'], ['--ds-draw-sapphire', 'Thin line'], ['--ds-draw-amethyst', 'Thin line'], ['--ds-draw-citrine', 'Thin line'], ['--ds-after', 'After'],
+  ['--ds-project-dell-workspace', 'After, Workspace page'], ['--ds-project-dell-search', 'After, Search page'], ['--ds-project-insa', 'After, Insa page'],
+  ['--ds-icon-on-emerald', 'Filled icon'], ['--ds-icon-on-sapphire', 'Filled icon'], ['--ds-icon-on-amethyst', 'Filled icon'], ['--ds-icon-on-citrine', 'Filled icon'],
+  ['--ds-chosen', 'Chosen (Decision, not on the site)'], ['--ds-unchosen', 'Not chosen (Decision, not on the site)'],
+];
+
+const typeRows = [
+  ['t-hero', '--ds-size-hero · 44→96px (phone: 42→96px) · line 1.1 · 900 · home headline', 'I design tools'],
+  ['t-metric', '--ds-size-metric · 58→128px · line 1.1 · 900 · not on the site now', '+27%'],
+  ['t-h2', '--ds-size-h2 · 34→72px · line 1.1 · 900 · page titles', 'All Design Works'],
+  ['t-h3', '--ds-size-h3 · 28→44px · line 1.1 · 900 · section titles', 'Selected Works'],
+  ['ds-tile__word', '--ds-size-tile · 28→42px · line 1.1 · 900 · not on the site now', 'Big tile word'],
+  ['t-h4', '--ds-size-h4 · 24→34px · line 1.1 · 900 · project titles, sub-headings', 'My design superpowers'],
+  ['t-read', '--ds-size-read · 20/32px', 'Long case-study reading text. Full width in case studies.'],
+  ['t-lead', '--ds-size-lead · 18/28px', 'Intro sentence under a heading.'],
+  ['', '--ds-size-body · 18/28px', 'Body text for most paragraphs.'],
+  ['t-small', '--ds-size-small · 16/24px', 'Small text for UI and table cells.'],
+  ['t-caption', '--ds-size-caption · 14/20px', 'Captions and hints.'],
+];
+
+const decisionOptions = [
+  { label: 'Patch the old tool', note: 'Fast, but the mess stays.' },
+  { label: 'One shared view', note: 'Slower start, one source of truth.', chosen: true },
+  { label: 'Train people more', note: 'Cheap, but does not scale.' },
+];
+---
+
+<BaseLayout title="Design system" noindex>
+  <div class="cat container">
+    <aside class="cat__nav" aria-label="Catalog sections">
+      <Label>On the site</Label>
+      <ul class="plain-list">
+        {nav.map(([id, name]) => <li><a href={`#${id}`}>{name}</a></li>)}
+      </ul>
+      <Label class="cat__kept">Kept, not used</Label>
+      <ul class="plain-list">
+        {kept.map(([id, name]) => <li><a href={`#${id}`}>{name}</a></li>)}
+      </ul>
+    </aside>
+
+    <div class="cat__main">
+      <header class="cat__intro">
+        <Label>Design system · v1 · hidden page</Label>
+        <h1 class="t-hero">One look, ready to reuse.</h1>
+        <p class="t-lead">Satoshi Black, the Soft Jewel Box palette, and the Strong type scale. The first part shows what is on the site now. The last part, "Kept, not on the site", shows real components that no page uses today.</p>
+        <ul class="cat__how">
+          <li><b>To use a part:</b> open "Show code", copy, paste into a page.</li>
+          <li><b>To change a part:</b> open the file under "Edit:", save. This page reloads by itself while the dev server runs.</li>
+          <li><b>To change a color or size everywhere:</b> edit <code>src/styles/tokens.css</code>.</li>
+          <li><b>Rules and the why:</b> <code>DESIGN.md</code> in the portfolio-site folder.</li>
+        </ul>
+      </header>
+
+      <!-- ===================== FOUNDATIONS ===================== -->
+      <section id="color" class="cat__sec">
+        <SectionHead level={2} label="Foundation" title="Color · Soft Jewel Box" sub="Call colors by their job (semantic token), never by name or hex value." />
+        <ul class="cat__rules">
+          <li>Color blocks are only in the bento of About, always with their matching <code>--ds-on-*</code> text color. The menu and footer are ink. Selected Works has a gray background.</li>
+          <li>"Before" parts are light tints. "After" is one strong shape: the main color of the project's thumbnail on a project page, black in the home hero, and violet everywhere else.</li>
+          <li>Blocks are soft with dark text. Thin lines use the stronger <code>--ds-draw-*</code> colors, because a block color is too pale for a line.</li>
+          <li>No red or orange anywhere, including errors.</li>
+        </ul>
+        <div class="swatches" data-swatches>
+          {swatches.map(([n, l]) => (
+            <div class="swatch"><i style={`background:var(${n})`}></i><div><b>{l}</b><code>{n}</code><code data-tok={n}></code></div></div>
+          ))}
+        </div>
+      </section>
+
+      <section id="contrast" class="cat__sec">
+        <SectionHead level={2} label="Foundation" title="Contrast, checked live" sub="Computed in your browser from the current tokens. Text needs 4.5:1. UI parts (input borders, focus ring) need 3:1. If you change tokens.css, this table updates." />
+        <div class="ds-table-wrap" tabindex="0" role="region" aria-label="Contrast checks">
+          <table class="ds-table" id="contrast-table">
+            <caption>Text and UI pairs</caption>
+            <thead><tr><th scope="col">Pair</th><th scope="col">Use</th><th scope="col" class="ds-num">Ratio</th><th scope="col">Result</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="type" class="cat__sec">
+        <SectionHead level={2} label="Foundation" title="Type · Satoshi, Strong scale" sub="One family. Black (900) for big text, Heavy (800) for the three superpowers, tile titles and labels. Regular, Medium and Bold for small text. Big sizes grow with the window." />
+        <ul class="cat__rules">
+          <li>Text under about 20px never uses Black.</li>
+          <li>Numbers in metrics and tables use tabular figures, so digits line up.</li>
+          <li>Use the classes in <code>src/styles/global.css</code>: <code>t-hero</code>, <code>t-h2</code>, <code>t-h3</code>, <code>t-h4</code>, <code>t-lead</code>, <code>t-read</code>, <code>t-small</code>, <code>t-caption</code>.</li>
+        </ul>
+        <div class="ex-card">
+          {typeRows.map(([cls, tok, sample]) => (
+            <div class="type-row"><code>{cls ? `.${cls}` : '(default)'}<br />{tok}</code><p class={cls}>{sample}</p></div>
+          ))}
+          <div class="type-row"><code>Label · 18/22px · 800</code><Label>Eyebrow label</Label></div>
+        </div>
+      </section>
+
+      <section id="space" class="cat__sec">
+        <SectionHead level={2} label="Foundation" title="Space and shape" sub="Ten space steps. Radius: 8px buttons and small parts, 16px tiles, cards and images, a full circle only for icon buttons (and for tags, which are not on the site now)." />
+        <div class="ex-card space">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
+            <div class="space-row"><span>--ds-space-{i}</span><i style={`width:var(--ds-space-${i})`}></i><code data-tok={`--ds-space-${i}`}></code></div>
+          ))}
+        </div>
+      </section>
+
+      <section id="icon" class="cat__sec">
+        <SectionHead level={2} label="Foundation" title="Icons" sub="From Tabler Icons (free, MIT license), outline style. A line icon stands next to words and takes its size and color from them. On the site: Resume, LinkedIn and See all works, and alone in the round buttons of the gallery. The other names are ready to use." />
+        <Example file={`${D}Icon.astro`} bg="bg" props={['name: any name above. The list is in src/data/icons.ts', 'Size: --ds-icon (1.15 × the text beside it)', 'Line: --ds-icon-line', 'Only next to words, never alone']}
+          code={`<h3 class="t-h4"><Icon name="book" /> A continuous learner</h3>`}>
+          <ul class="plain-list icons">
+            {iconNames.map((name) => <li class="t-h4"><Icon name={name} /><span>{name}</span></li>)}
+          </ul>
+        </Example>
+      </section>
+
+      <!-- ===================== CORE ===================== -->
+      <section id="button" class="cat__sec">
+        <SectionHead level={2} label="Core" title="Button" sub="Primary for the one main action in an area. Secondary for the rest. Ghost for low-weight actions. With the mouse on it, a primary button turns green with a thin ink line, a secondary button turns pale green and keeps its outline, and a ghost button gets an underline." />
+        <Example file={`${D}Button.astro`}
+          props={['variant: primary | secondary | ghost', 'size: default | small (small is not on the site now)', 'href → link (goes somewhere)', 'no href → <button> (does something)', 'disabled']}
+          code={`<Button href="/work/x">Take a look</Button>
+<Button href="/file.pdf"><Icon name="file-text" /> Resume</Button>
+<Button variant="secondary" href="https://…"><Icon name="brand-linkedin" /> LinkedIn</Button>
+<Button variant="ghost" href="/work">See all works<Icon name="arrow-right" /></Button>
+<Button size="small">Small</Button>
+<Button disabled>Disabled</Button>`}>
+          <div class="row">
+            <Button href="#work">Take a look</Button>
+            <Button><Icon name="file-text" /> Resume</Button>
+            <Button variant="secondary"><Icon name="brand-linkedin" /> LinkedIn</Button>
+            <Button variant="ghost" href="#work">See all works<Icon name="arrow-right" /></Button>
+            <Button size="small">Small</Button>
+            <Button disabled>Disabled</Button>
+          </div>
+        </Example>
+        <SectionHead level={2} label="Core" title="Icon button" sub="Only an icon, for moves everyone knows in a full-screen view: close, previous, next. Everywhere else, use a button with words." />
+        <Example file={`${D}IconButton.astro`} props={['icon: a name in src/data/icons.ts', 'label: the word for screen readers (required)']}
+          code={`<IconButton icon="x" label="Close" />`}>
+          <div class="row">
+            <IconButton icon="chevron-left" label="Previous" />
+            <IconButton icon="chevron-right" label="Next" />
+            <IconButton icon="x" label="Close" />
+          </div>
+        </Example>
+      </section>
+
+      <section id="link" class="cat__sec">
+        <SectionHead level={2} label="Core" title="Link" sub="Links in text are always underlined, so they never depend on color alone." />
+        <Example file={`${D}TextLink.astro`} props={['href', 'arrow: stand-alone "read more" link']}
+          code={`<p>Read the <TextLink href="/work/x">full case study</TextLink> for the method.</p>
+<TextLink href="/work" arrow>See all works</TextLink>`}>
+          <p style="margin-bottom:var(--ds-space-3)">Read the <TextLink href="#link">full case study</TextLink> for the method.</p>
+          <TextLink href="#link" arrow>See all works</TextLink>
+        </Example>
+      </section>
+
+      <section id="heading" class="cat__sec">
+        <SectionHead level={2} label="Core" title="Section heading" sub="A big heading, with a label above it and one short sentence below it when needed. level sets the real heading tag, size sets how big it looks. On the site: page titles use h2, sections of the home page use h3." />
+        <Example file={`${D}SectionHead.astro`} bg="bg" props={['title', 'label', 'sub', 'level: 1 | 2 | 3 (the real heading tag)', 'size: hero | h2 | h3 | h4 (how big it looks; default follows level)', 'id (for aria-labelledby)']}
+          code={`<SectionHead size="h3" title="Selected Works" />`}>
+          <SectionHead level={3} size="h3" title="Selected Works" />
+        </Example>
+        <Example title="As a page title, with a label and a sentence" file={`${D}SectionHead.astro`} bg="bg"
+          props={['The page\'s h1, shown at the h2 size so it stays smaller than the home hero']}
+          code={`<SectionHead level={1} size="h2" label="Label" title={title} sub={intro} />`}>
+          <SectionHead level={3} size="h2" label="Sample label" title="Page title" sub="One short sentence." />
+        </Example>
+      </section>
+
+      <section id="frame" class="cat__sec">
+        <SectionHead level={2} label="Media" title="Image frame" sub="A fixed ratio, so the page doesn't jump while images load. Alt text is required. No src shows a placeholder." />
+        <Example file={`${D}ImageFrame.astro`} props={['src, alt', 'ratio: 4x3 | 16x9 | 1x1 | 3x4', 'caption', 'outlined', 'placeholder, note (when no src)']}
+          code={`<ImageFrame src="/images/x.png" alt="What the image shows" caption="Caption" />
+<ImageFrame ratio="16x9" outlined placeholder="Image to come" note="Abstract diagram only" />`}>
+          <div class="frame-grid">
+            <ImageFrame caption="4:3 · default" />
+            <ImageFrame ratio="16x9" outlined note="Abstract diagram only" caption="16:9 · outlined" />
+            <ImageFrame ratio="1x1" caption="1:1" />
+          </div>
+        </Example>
+      </section>
+
+      <section id="tile" class="cat__sec">
+        <SectionHead level={2} label="Home" title="Tile" sub="The colored box under every open tile and photo tile. Eight fills. On the site now: citrine, emerald, paper, amethyst and lavender. The big words below are samples; no page uses them." />
+        <Example file={`${D}Tile.astro`} bg="bg"
+          props={['tone: paper | wash | emerald | sapphire | amethyst | citrine | lavender | ink', 'area: main | a | b | c | d (inside Bento)', 'kicker', 'word', 'size: l | s | tiny']}
+          code={`<Tile tone="amethyst" kicker="What I do" word="Product design" />
+<Tile tone="citrine" word="Small word" size="tiny" />`}>
+          <div class="tile-grid">
+            <Tile kicker="Paper" word="Clear" />
+            <Tile tone="emerald" kicker="Emerald" word="Research" />
+            <Tile tone="sapphire" kicker="Sapphire" word="Systems" />
+            <Tile tone="amethyst" kicker="Amethyst" word="Product" />
+            <Tile tone="citrine" kicker="Citrine" word="Play" />
+            <Tile tone="lavender" kicker="Lavender" word="Food" />
+            <Tile tone="wash" kicker="Wash" word="Flow" />
+            <Tile tone="ink" kicker="Ink" word="Proof" />
+          </div>
+        </Example>
+      </section>
+
+      <!-- ===================== EVERY PAGE ===================== -->
+      <section id="nav" class="cat__sec">
+        <SectionHead level={2} label="Every page" title="Main nav" sub="Logo on the left: DK inside a slowly spinning ring of text. Hover or focus it: the ring turns the short way, then the phrase unwinds through one round bend into a flat line next to DK. Links on the right. The current page gets a yellow bar, 4px thick; hover is a thin underline. Under 768px the links move into a menu." />
+        <Example title="On the Work page" file="src/components/MainNav.astro" bg="bg"
+          props={['Links and logo text come from src/data/site.ts', 'path: page address to mark (default: the real page)', 'id, label: only for a second nav on one page']}
+          code={`<!-- Already in BaseLayout.astro, so every page has it. -->
+<MainNav />`}>
+          <div class="nav-demo"><MainNav path="/work" id="demo-nav" label="Example" /></div>
+        </Example>
+      </section>
+
+      <section id="footer" class="cat__sec">
+        <SectionHead level={2} label="Every page" title="Footer" sub="Full name, email and LinkedIn on the dark ink block. Links use the light text color. Under 768px the links stack." />
+        <Example file="src/components/Footer.astro" bg="bg"
+          props={['Name, email and LinkedIn link come from src/data/site.ts', 'LinkedIn opens in a new tab; screen readers hear it']}
+          code={`<!-- Already in BaseLayout.astro, so every page has it. -->
+<Footer />`}>
+          <Footer />
+        </Example>
+      </section>
+
+      <section id="calm" class="cat__sec">
+        <SectionHead level={2} label="Accessibility" title="Calm mode" sub="Turns all motion off. It follows the visitor's own 'reduce motion' setting. This switch is only here, for testing. It is not saved." />
+        <Example file={`${D}CalmToggle.astro`} code={`<CalmToggle />`}>
+          <CalmToggle />
+        </Example>
+      </section>
+
+      <!-- ===================== HOME AND WORK ===================== -->
+      <section id="hero" class="cat__sec">
+        <SectionHead level={2} label="Home" title="Hero" sub="Headline, intro and illustration, with the big ribbon under them. The threads move slowly and become one thin black line." />
+        <Example file="src/components/Hero.astro · HeroRibbon.astro · src/lib/heroRibbon.ts" bg="bg"
+          props={['Text comes from src/data/site.ts → home', 'Used once, on the home page', 'Reduce motion: the finished drawing, no movement']}
+          code={`<Hero />`}>
+          <div class="hero-demo"><Hero /></div>
+        </Example>
+      </section>
+
+      <section id="work" class="cat__sec">
+        <SectionHead level={2} label="Home and Work" title="Work row" sub="Title and description. Thumbnail right; on phone it goes on top. A click anywhere on the row opens the case study in the same tab. One Tab stop per row." />
+        <Example title="On the home and Work pages" file="src/components/WorkRow.astro · ds/ImageFrame.astro" bg="bg"
+          props={['study: one item from src/data/caseStudies.ts', 'study.thumbnail: src + alt, 4:3. Without it, the row shows the placeholder frame', 'Hover: only the image grows (4%) and tilts. Take a look always shows. Calm mode: nothing moves']}
+          code={`<WorkRow study={study} />`}>
+          <WorkRow study={caseStudies[0]} />
+        </Example>
+      </section>
+
+      <section id="statement" class="cat__sec">
+        <SectionHead level={2} label="About" title="Statement" sub="One sentence in body size. The key words are bold." />
+        <Example file={`${D}Statement.astro`} bg="bg" props={['text: put two stars around key words, **like this**', 'The real sentence is in ../content/about/content.md']}
+          code={`<Statement text={bio.data.statement} />`}>
+          <Statement text="This is a **sample sentence** with two **key words** in it." />
+        </Example>
+      </section>
+
+      <section id="ideas" class="cat__sec">
+        <SectionHead level={2} label="About" title="Idea rows" sub="Used for My design superpowers. Two to four big statements that people must read first. The color is only in the icons." />
+        <Example file={`${D}IdeaRows.astro`} bg="bg" props={['ideas: 2 to 4 × { title, text, icon, tone }', 'tone: the color of the icon', 'The real words are in ../content/about/content.md']}
+          code={`<IdeaRows ideas={bio.data.powers} />`}>
+          <IdeaRows ideas={[{ tone: 'sapphire', icon: 'eye', title: 'Sample statement', text: 'Sample text for the first idea. It stands to the right of the title when there is room.' }, { tone: 'amethyst', icon: 'sparkles', title: 'Second sample', text: 'Sample text for the second idea.' }]} />
+        </Example>
+      </section>
+
+      <section id="open" class="cat__sec">
+        <SectionHead level={2} label="About" title="Open tiles" sub="The bento in Beyond the resume. A title, text that always shows, and a big filled icon. Each tile is as tall as its content. Keep the text short." />
+        <Example file={`${D}OpenBento.astro`} bg="bg" props={['OpenBento with no wide: rows of two, an even number of tiles', 'OpenBento wide: left | right, slots left and right', 'OpenTile title, tone, icon (filled)', 'Slot: the text', 'Space between tiles: --ds-bento-gap (4px)']}
+          code={`<OpenBento wide="left">\n  <OpenTile slot="left" title="Research" icon="pencil" tone="ink"><p>Text.</p></OpenTile>\n</OpenBento>`}>
+          <OpenBento wide="left">
+            <OpenTile slot="left" title="Sample one" icon="eye" tone="sapphire"><p>Sample text for the first tile. It has a few more words, so you can see two lines next to the icon.</p></OpenTile>
+            <OpenTile slot="right" title="Sample two" icon="sparkles" tone="amethyst"><p>Sample text for the second tile.</p></OpenTile>
+            <OpenTile slot="right" title="Sample three" icon="pencil" tone="ink"><p>Sample text for the third tile.</p></OpenTile>
+          </OpenBento>
+          <ul class="plain-list icons" style="--ds-icon-solid: var(--ds-space-7)">
+            {solidIconNames.map((name) => <li><SolidIcon name={name} /><span>{name}</span></li>)}
+          </ul>
+        </Example>
+      </section>
+
+      <section id="photo-tile" class="cat__sec">
+        <SectionHead level={2} label="About" title="Photo tile" sub="An open tile with a photo wall: one big photo and up to four small ones. A click opens a gallery with every photo." />
+        <Example file={`${D}PhotoTile.astro`} bg="bg" props={['title, icon, tone', 'photos: [{ src, alt }]', 'grow: an id, only inside GrowStack', 'Slot: the text']}
+          code={`<PhotoTile title="Glued to the oven" tone="wash" photos={photos}>\n  <p>Text.</p>\n</PhotoTile>`}>
+          <PhotoTile title="Sample photos" tone="wash" photos={aboutPhotos}><p>Sample text above the photos.</p></PhotoTile>
+        </Example>
+      </section>
+
+      <!-- ===================== CASE STUDIES ===================== -->
+      <section id="case" class="cat__sec">
+        <SectionHead level={2} label="Case studies" title="Case study page" sub="A header, then the reading text. The project goal comes first in the facts, with a small drawing above its words on the two Dell pages and Insa. The words and images come from ../content/[project]/content.md, so editing that file updates the page." />
+        <Example title="Header" file="src/components/CaseStudyHead.astro · ds/SectionHead.astro" bg="bg"
+          props={['title: from src/data/caseStudies.ts', 'label, intro, facts, cover: from the top part of content.md (label and intro are optional)', 'coverAlt: the thumbnail alt text', 'a fact can have a drawing above it (apps | clues | talk | merge): put it first', 'project: gives the drawing its color']}
+          code={`<CaseStudyHead project={study.slug} title={study.title} {...entry.data} coverAlt={study.thumbnail.alt} />`}>
+          <CaseStudyHead project={insaStudy.slug} title={insaStudy.title} {...insa.data} coverAlt={insaStudy.thumbnail?.alt ?? ''} />
+        </Example>
+        <Example title="Reading text" file={`${D}Prose.astro · ds/ImageZoom.astro · ds/Slides.astro`} bg="bg"
+          props={['## = section heading, ### = sub-heading', '> = quote', 'Text and images share the same full width', 'Images with no empty line between them = a group: two columns, one on a phone', '<div class="columns"> with one <div> per part = side by side; one column on a phone', 'columns small: for icons and portraits', 'Images never get bigger than their real size', 'Click or tap an image to enlarge it, when that makes it bigger. No icon', '<div class="slides">: large images one at a time, with Previous and Next', 'Alt text that starts with "Animation:" = the image stands still in calm mode']}
+          code={`<Prose><body.Content /></Prose>`}>
+          <Prose>
+            <h2>Section heading</h2>
+            <h3>Sub-heading</h3>
+            <p>Sample reading text at full width, with <strong>bold words</strong> and <em>italic words</em>.</p>
+            <ul><li>First point</li><li>Second point</li></ul>
+            <blockquote><p>“Sample quote from a user.”</p><p>- Name, age, place -</p></blockquote>
+            <p><img src="/work/dell-workspace-tool.webp" alt="" loading="lazy" width="1280" height="960" />
+            <img src="/work/insa.webp" alt="" loading="lazy" width="1280" height="960" /></p>
+            <div class="columns">
+              <div><p><strong>Before</strong></p><p>Sample text next to other text or an image.</p><p><img src="/work/dell-workspace-tool.webp" alt="" loading="lazy" width="1280" height="960" /></p></div>
+              <div><p><strong>After</strong></p><p>Sample text next to other text or an image.</p><p><img src="/work/dell-search-experience.webp" alt="" loading="lazy" width="1280" height="960" /></p></div>
+            </div>
+            <div class="slides" aria-label="Sample images">
+              <div><p><img src="/work/dell-workspace-tool.webp" alt="" loading="lazy" width="1280" height="960" /></p></div>
+              <div><p><img src="/work/insa.webp" alt="" loading="lazy" width="1280" height="960" /></p></div>
+            </div>
+            <div class="columns small">
+              <div><p><img src="/work/dell-workspace-tool.webp" alt="" loading="lazy" width="1280" height="960" /></p><p><strong>Small image</strong></p></div>
+              <div><p><img src="/work/dell-search-experience.webp" alt="" loading="lazy" width="1280" height="960" /></p><p><strong>Small image</strong></p></div>
+              <div><p><img src="/work/insa.webp" alt="" loading="lazy" width="1280" height="960" /></p><p><strong>Small image</strong></p></div>
+            </div>
+          </Prose>
+        </Example>
+      </section>
+
+      <section id="flows" class="cat__sec">
+        <SectionHead level={2} label="Signature" title="Flow ribbons" sub="Many small, light parts (before) become one strong shape (after). Size and count tell the story, not color alone. Shapes are illustrative, never real data. On the site: apps (Workspace), clues (Search) and talk (Insa) in the project goal, in the main color of the project, and tangle on the 404 page. merge and braid are not on the site now." />
+        <Example file={`${D}Flow.astro · src/lib/flows.ts`}
+          props={['kind: merge | tangle | braid | apps | clues | talk', 'seed: number (same seed = same shape)', 'orient: h | v', 'scale', 'still: no drawing animation', 'needs a height (class or style)']}
+          code={`<Flow kind="merge" seed={3} style="height:120px" />
+<Flow kind="tangle" seed={7} style="height:120px" />
+<Flow kind="braid" seed={2} still style="height:120px" />
+<Flow kind="apps" style="height:72px" />`}>
+          <div class="flow-grid" data-flow-demo>
+            <div><Label>merge</Label><Flow kind="merge" seed={3} class="flow-demo" /></div>
+            <div><Label>tangle</Label><Flow kind="tangle" seed={7} class="flow-demo" /></div>
+            <div><Label>braid</Label><Flow kind="braid" seed={2} class="flow-demo" /></div>
+            <div><Label>apps</Label><Flow kind="apps" class="flow-demo" /></div>
+            <div><Label>clues</Label><Flow kind="clues" seed={4} class="flow-demo" /></div>
+            <div><Label>talk</Label><Flow kind="talk" seed={5} class="flow-demo" /></div>
+          </div>
+          <div class="row" style="margin-top:var(--ds-space-4)"><Button variant="secondary" size="small" id="replay">Replay drawing</Button></div>
+        </Example>
+      </section>
+
+      <!-- ===================== PLAY ===================== -->
+      <section id="cards" class="cat__sec">
+        <SectionHead level={2} label="Play" title="Photo card and gallery" sub="One photo with its name and kind below. A click opens the gallery: every photo of the group, whole, with its name." />
+        <Example file={`${D}PhotoCard.astro`} bg="bg" props={['src, name, kind', 'gallery: the id of a Gallery on the page', 'at: the place of the photo in the gallery', 'ratio: "3 / 2" or any shape', 'sizes: its width on screen', 'Gallery: id, title, photos: [{ src, alt, name, kind }]']}
+          code={`<PhotoCard src={src} name="Altarpiece" kind="Sculpture" gallery="sculptures-gallery" at={0} ratio="3 / 5" />\n<Gallery id="sculptures-gallery" title="Sculptures" photos={photos} />`}>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-3)">
+            {samplePieces.map((p, i) => <PhotoCard src={p.image} name={p.title} kind={p.kind} gallery="sample-cards-gallery" at={i} ratio="3 / 5" sizes="250px" />)}
+          </div>
+          <Gallery id="sample-cards-gallery" title="Sample photos" photos={samplePieces.map((p) => ({ src: p.image, alt: p.alt, name: p.title, kind: p.kind }))} />
+        </Example>
+        <SectionHead level={2} label="Play" title="Project card" sub="A project on another site. A click anywhere opens it in a new tab. The image can move; in calm mode it is still." />
+        <Example file={`${D}ProjectCard.astro`} bg="bg" props={['title, text, href, image, alt', 'moving: an animated copy of the image (optional)', 'sizes: its width on screen']}
+          code={`<ProjectCard title="Snow Crystals" text="One sentence." href="https://…" image={image} alt="…" moving={moving} />`}>
+          <ProjectCard {...playData.projects[1]} sizes="600px" />
+        </Example>
+      </section>
+
+      <!-- ===================== KEPT, NOT ON THE SITE ===================== -->
+      <section id="kept" class="cat__sec">
+        <SectionHead level={2} title="Kept, not on the site" sub="No page uses the parts below today. They still work, so we can use them again." />
+      </section>
+
+      <section id="metric" class="cat__sec">
+        <SectionHead level={2} label="Case studies" title="Big metric" sub="Not on the site now: it waits for numbers with a written method. Only for numbers with a written method. The label says what was measured and over what time. The method line says how." />
+        <Example file={`${D}Metric.astro`} bg="bg" props={['value', 'label', 'method (required before launch)', 'tone: paper | emerald | sapphire | amethyst | citrine | ink', 'wrap in .ds-metrics for a 1 : 2 row']}
+          code={`<div class="ds-metrics">
+  <Metric tone="citrine" value="+27%" label="Throughput, 6 months after launch"
+    method="How it was measured, and over what time." />
+  <Metric tone="ink" value="91 → 97" label="Satisfaction, testing → one quarter later"
+    method="How it was measured, and over what time." />
+</div>`}>
+          <div class="ds-metrics">
+            <Metric tone="citrine" value="+27%" label="Sample: throughput, 6 months after launch" method="Sample method line: how it was measured, and over what time." />
+            <Metric tone="ink" value="91 → 97" label="Sample: satisfaction score, testing → one quarter later" method="Sample method line: how it was measured, and over what time." />
+          </div>
+        </Example>
+        <Example title="No method yet" file={`${D}Metric.astro`} bg="bg" props={['Dev server: shows a dashed "Method needed" warning', 'npm run build: stops with an error, so it can\'t go live']}
+          code={`<Metric value="00%" label="Sample: a number without a method" />`}>
+          {import.meta.env.DEV
+            ? <div class="ds-metrics"><Metric value="00%" label="Sample: a number without a method" /></div>
+            : <p class="t-small">This example only shows on the dev server. In the final build, a metric without a method stops the build.</p>}
+        </Example>
+      </section>
+
+      <section id="decision" class="cat__sec">
+        <SectionHead level={2} label="Signature" title="Decision branch" sub="Not on the site now: it waits for the case study content. One trunk splits into options. The chosen one continues as the thick band; the others stop short in gray. Numbers match the list, and the list says '(chosen)' to screen readers." />
+        <Example file={`${D}Decision.astro`} props={['options: [{ label, note?, chosen? }]', 'label: list name for screen readers']}
+          code={`<Decision options={[
+  { label: 'Patch the old tool', note: 'Fast, but the mess stays.' },
+  { label: 'One shared view', note: 'Slower start, one source of truth.', chosen: true },
+  { label: 'Train people more', note: 'Cheap, but does not scale.' },
+]} />`}>
+          <Decision options={decisionOptions} />
+        </Example>
+      </section>
+
+      <section id="route" class="cat__sec">
+        <SectionHead level={2} label="Case studies" title="Route" sub="Not on the site now: the project goal in the case study header replaced it. A key phrase next to its drawing." />
+        <Example file={`${D}Route.astro`} bg="bg" props={['phrase', 'kind, seed: see Flow ribbons']}
+          code={`<Route phrase="Many tools into one" kind="apps" />`}>
+          <Route phrase="Sample phrase: many tools into one" kind="apps" />
+        </Example>
+      </section>
+
+      <section id="table" class="cat__sec">
+        <SectionHead level={2} label="Data" title="Table" sub="Not on the site now. It may be useful in a case study. Caption and header scopes built in. Number columns align right. Scrolls sideways on small screens." />
+        <Example file={`${D}Table.astro`} bg="bg" props={['caption', 'columns: [{ label, num? }]', 'rows: [[...], ...] (first cell = row header)', 'selected: row index']}
+          code={`<Table caption="Sample metrics (placeholder numbers)"
+  columns={[{ label: 'Measure' }, { label: 'Before', num: true }, { label: 'After', num: true }, { label: 'Method' }]}
+  rows={[
+    ['Prototype time', '60 min', '20 min', 'Timed sessions, 4 weeks'],
+    ['Task success', 91, 97, 'Survey, one quarter'],
+  ]}
+  selected={1} />`}>
+          <Table caption="Sample metrics (placeholder numbers)"
+            columns={[{ label: 'Measure' }, { label: 'Before', num: true }, { label: 'After', num: true }, { label: 'Method' }]}
+            rows={[['Prototype time', '60 min', '20 min', 'Timed sessions, 4 weeks'], ['Task success', 91, 97, 'Survey, one quarter'], ['Teams involved', 1, 4, 'Project records']]}
+            selected={1} />
+        </Example>
+      </section>
+
+      <section id="inputs" class="cat__sec">
+        <SectionHead level={2} label="Forms" title="Inputs" sub="Not on the site now: there is no contact form. Every input has a visible label. Errors use a thick ink border, a '!' icon and a written message, because the palette has no red." />
+        <Example title="Field" file={`${D}Field.astro`}
+          props={['id, label', 'kind: input | textarea | select', 'type: text | email | url | tel', 'hint', 'error', 'options (select)', 'required', 'value, placeholder, autocomplete']}
+          code={`<Field id="name" label="Name" placeholder="Your name" autocomplete="name" />
+<Field id="email" label="Email" type="email" value="dae@"
+  error="Add the part after @, like name@example.com." />
+<Field id="role" label="Role" kind="select" options={['Recruiter', 'Hiring manager']} />
+<Field id="msg" label="Message" kind="textarea" hint="A sentence or two is enough." />`}>
+          <form class="form-grid" onsubmit="return false">
+            <Field id="f-name" label="Name" placeholder="Your name" autocomplete="name" />
+            <Field id="f-mail" label="Email" type="email" value="dae@" error="Add the part after @, like name@example.com." />
+            <Field id="f-role" label="Role" kind="select" options={['Recruiter', 'Hiring manager', 'Designer']} />
+            <Field id="f-msg" label="Message" kind="textarea" hint="A sentence or two is enough." />
+          </form>
+        </Example>
+        <Example title="Checkbox and radio" file={`${D}ChoiceGroup.astro`} props={['legend', 'name', 'type: checkbox | radio', 'choices: [{ label, value?, checked? }]']}
+          code={`<ChoiceGroup legend="Interested in" name="interest"
+  choices={[{ label: 'Enterprise tools', checked: true }, { label: 'Consumer products' }]} />
+<ChoiceGroup legend="Reply by" name="reply" type="radio"
+  choices={[{ label: 'Email', checked: true }, { label: 'Call' }]} />`}>
+          <div class="form-grid">
+            <ChoiceGroup legend="Interested in" name="interest" choices={[{ label: 'Enterprise tools', checked: true }, { label: 'Consumer products' }]} />
+            <ChoiceGroup legend="Reply by" name="reply" type="radio" choices={[{ label: 'Email', checked: true }, { label: 'Call' }]} />
+          </div>
+        </Example>
+      </section>
+
+      <section id="tag" class="cat__sec">
+        <SectionHead level={2} label="Core" title="Tag and chip" sub="Not on the site now. A tag is a static label. A chip is a toggle button: it shows a check mark when on, not just a color change." />
+        <Example title="Tag" file={`${D}Tag.astro`} props={['tone: default | outline | sample | emerald | sapphire | amethyst']}
+          code={`<Tag>Enterprise</Tag>
+<Tag tone="outline">B2B SaaS</Tag>
+<Tag tone="emerald">Research</Tag>
+<Tag tone="sample" />   <!-- marks placeholder text -->`}>
+          <div class="row">
+            <Tag>Enterprise</Tag>
+            <Tag tone="outline">B2B SaaS</Tag>
+            <Tag tone="emerald">Research</Tag>
+            <Tag tone="sapphire">Systems</Tag>
+            <Tag tone="amethyst">AI tools</Tag>
+            <Tag tone="sample" />
+          </div>
+        </Example>
+        <Example title="Chip" file={`${D}Chip.astro`} props={['pressed', 'data-chip-group on the parent = pick one']}
+          code={`<div role="group" aria-label="Filter work" data-chip-group>
+  <Chip pressed>All</Chip>
+  <Chip>Enterprise</Chip>
+  <Chip>Consumer</Chip>
+</div>`}>
+          <div class="row" role="group" aria-label="Filter work" data-chip-group>
+            <Chip pressed>All</Chip>
+            <Chip>Enterprise</Chip>
+            <Chip>Consumer</Chip>
+          </div>
+        </Example>
+      </section>
+
+      <section id="bento" class="cat__sec">
+        <SectionHead level={2} label="Home" title="Bento" sub="Not on the site now. Five color boxes. It measures its own width: 2 columns when it is narrow, 6 when it has 440px or more. Every box shows its title, one sentence and an icon." />
+        <Example file="src/components/ds/Bento.astro · ds/HeroTile.astro" bg="bg"
+          props={['Areas: main, a, b, c, d', 'The words are from the old section "What I do" (until December 29, 2026)']}
+          code={`<Bento>
+  <HeroTile area="main" tone="emerald" title="Product design" text="One short sentence." icon="layout" />
+  <!-- the same for a, b, c and d -->
+</Bento>`}>
+          <Bento>
+            <HeroTile area="main" tone="emerald" title="Product design" text="Enterprise, fintech, and mobile." icon="layout" />
+            <HeroTile area="a" tone="lavender" title="Stories that stick" text="Understanding the audience and telling relatable, memorable stories." icon="message" />
+            <HeroTile area="b" tone="sapphire" title="Finding the real problem" text="Objectively defining the problem." icon="eye" />
+            <HeroTile area="c" tone="paper" title="Design engineering" text="Connecting design and engineering." icon="terminal-2" iconColor="green" />
+            <HeroTile area="d" tone="amethyst" title="AI-native design" text="Workflows and tools my team can reuse." icon="sparkles" />
+          </Bento>
+        </Example>
+      </section>
+
+      <section id="info" class="cat__sec">
+        <SectionHead level={2} label="About" title="Info tile" sub="Not on the site now: Open tile replaced it. An icon, a title, and text that always shows." />
+        <Example file={`${D}InfoTile.astro`} bg="bg" props={['title, icon, tone', 'grow: an id, only inside GrowStack', 'Slot: the text']}
+          code={`<InfoTile title="Seoul to New York" icon="map-pin" tone="citrine">\n  <p>Text.</p>\n</InfoTile>`}>
+          <InfoTile title="Sample title" icon="map-pin" tone="citrine"><p>Sample text that always shows.</p></InfoTile>
+        </Example>
+      </section>
+
+      <section id="grow" class="cat__sec">
+        <SectionHead level={2} label="About" title="Growing tiles" sub="Not on the site now. Only titles show. The chosen tile grows and shows its text; the others keep their size and change places. A bento at every width." />
+        <Example file={`${D}GrowTiles.astro`} bg="bg" props={['tiles: exactly 5 × { title, text, tone, icon, link }', 'The order decides the width: 7 + 5, then 3 + 4 + 5 of 12', 'link: { text, href }, optional', 'icon: see Icons', 'id (when a page has two)', 'The real words are in ../content/about/content.md']}
+          code={`<GrowTiles tiles={bio.data.tiles} />`}>
+          <GrowTiles tiles={[{ tone: 'sapphire', icon: 'users', title: 'Sample one', text: 'Sample text for the first tile.' }, { tone: 'amethyst', icon: 'sparkles', title: 'Sample two', text: 'Sample text for the second tile.' }, { tone: 'citrine', icon: 'school', title: 'Sample three', text: 'Sample text for the third tile.' }, { tone: 'ink', icon: 'pencil', title: 'Sample four', text: 'Sample text for the fourth tile.' }, { tone: 'emerald', icon: 'messages', title: 'Sample five', text: 'Sample text for the fifth tile.' }]} />
+        </Example>
+      </section>
+
+      <section id="grow-stack" class="cat__sec">
+        <SectionHead level={2} label="About" title="Growing tiles with photos" sub="Not on the site now. Same behavior as the growing tiles, for a bento with photos. The photos always show; the text opens under them, so the photos never move under the mouse." />
+        <Example file={`${D}GrowStack.astro`} bg="bg" props={['hint: the line above the tiles', 'Slot: exactly 2 PhotoTiles, then 3 InfoTiles, each with grow="its own id"', 'Slot "title": a heading', 'Look: grow.css, shared with GrowTiles']}
+          code={`<GrowStack hint="Hover over or tap a box.">\n  <PhotoTile grow="photo-1" … />\n  <InfoTile grow="info-1" … />\n</GrowStack>`}>
+          <GrowStack hint="Sample hint.">
+            <PhotoTile grow="sample-1" title="Sample photos" icon="chef-hat" tone="wash" photos={aboutPhotos}><p>Sample text for the first tile.</p></PhotoTile>
+            <PhotoTile grow="sample-2" title="More photos" icon="run" tone="lavender" photos={aboutPhotos}><p>Sample text for the second tile.</p></PhotoTile>
+            <InfoTile grow="sample-3" title="Sample three" icon="map-pin" tone="citrine"><p>Sample text for the third tile.</p></InfoTile>
+            <InfoTile grow="sample-4" title="Sample four" icon="book" tone="amethyst"><p>Sample text for the fourth tile.</p></InfoTile>
+            <InfoTile grow="sample-5" title="Sample five" icon="headphones" tone="paper"><p>Sample text for the fifth tile.</p></InfoTile>
+          </GrowStack>
+        </Example>
+      </section>
+
+      <section id="linkbox" class="cat__sec">
+        <SectionHead level={2} label="About" title="Link box" sub="Not on the site now. A slim box for a link to another page or file. The whole box is one link, in a new tab." />
+        <Example file={`${D}LinkBox.astro`} props={['href, title', 'icon: any line icon']}
+          code={`<LinkBox href="/file.pdf" title="Resume" icon="file-text" />`}>
+          <div style="width:280px;max-width:100%"><LinkBox href="/Dae-Young-Kim-Resume.pdf" title="Sample page" icon="file-text" /></div>
+        </Example>
+      </section>
+
+      <section id="preview" class="cat__sec">
+        <SectionHead level={2} label="About" title="Page preview" sub="Not on the site now: the link box replaced it. A small card that shows the page a link opens. Without a picture, it shows a big icon." />
+        <Example file={`${D}PagePreview.astro`} props={['href, title, detail', 'icon: any line icon', 'tone: violet | sapphire', 'image: a picture of the top of the page']}
+          code={`<PagePreview href="/file.pdf" title="Resume" detail="PDF · 1 page" icon="file-text" />`}>
+          <div style="width:280px;max-width:100%"><PagePreview href="/Dae-Young-Kim-Resume.pdf" title="Sample page" detail="PDF · 1 page" icon="file-text" /></div>
+        </Example>
+      </section>
+
+      <section id="carousel" class="cat__sec">
+        <SectionHead level={2} label="About" title="Carousel" sub="Not on the site now: the photo tiles replaced it. One row of photos, all the same height. Swipe, use the buttons, or press the arrow keys. It never moves by itself." />
+        <Example file={`${D}Carousel.astro`} bg="bg" props={['photos: [{ src, alt }]', 'label: name for screen readers', 'Slot: the sentence on the left of the buttons', 'Not used now']}
+          code={`<Carousel photos={photos} label="Name of the row">\n  <p>One sentence.</p>\n</Carousel>`}>
+          <Carousel photos={aboutPhotos} label="Sample row of photos"><p>A sample sentence next to the buttons.</p></Carousel>
+        </Example>
+      </section>
+
+      <section id="skills" class="cat__sec">
+        <SectionHead level={2} label="About" title="Skill list" sub="Not on the site now: the Statement replaced it. Rounded labels: an icon and a few words." />
+        <Example file={`${D}SkillList.astro`} bg="bg" props={['skills: [{ icon, label }]', 'icon: see Icons', 'Not used now']}
+          code={`<SkillList skills={[...]} />`}>
+          <SkillList skills={[{ icon: 'sitemap', label: 'Sample skill one' }, { icon: 'compass', label: 'Sample skill two' }, { icon: 'users', label: 'Sample skill three' }, { icon: 'sparkles', label: 'Sample skill four' }, { icon: 'user-search', label: 'Sample skill five' }]} />
+        </Example>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Catalog page layout only. Tokens only. */
+  .cat { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-6); padding-block: var(--ds-space-7) var(--ds-space-8); }
+  .cat__nav { display: none; }
+  @media (min-width: 64rem) {
+    .cat { grid-template-columns: 160px minmax(0, 1fr); }
+    .cat__nav { display: block; position: sticky; top: 90px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; }
+    .cat__nav :global(.cat__kept) { margin-top: var(--ds-space-5); }
+    .cat__nav ul { margin-top: var(--ds-space-3); display: grid; gap: var(--ds-space-1); }
+    .cat__nav a { display: block; padding: var(--ds-space-1) 0; font-size: var(--ds-size-small); line-height: var(--ds-lh-small); color: var(--ds-text-muted); text-decoration: none; }
+    .cat__nav a:hover { color: var(--ds-link); text-decoration: underline; }
+  }
+  .cat__intro { display: grid; gap: var(--ds-space-4); padding-bottom: var(--ds-space-7); }
+  .cat__how { margin: 0; padding-left: 1.2em; display: grid; gap: var(--ds-space-1); max-width: 70ch; color: var(--ds-text-muted); font-size: var(--ds-size-small); line-height: var(--ds-lh-small); }
+  .cat__how b { color: var(--ds-text); }
+  .cat__sec { padding-block: var(--ds-space-7); border-top: 1px solid var(--ds-border); scroll-margin-top: 80px; }
+  /* Catalog section titles at h4 size, so this reference page stays scannable. */
+  .cat__sec > :global(.ds-section-head) > :global(h2) { font-size: var(--ds-size-h4); line-height: var(--ds-lh-big); }
+  .cat__rules { margin: calc(-1 * var(--ds-space-3)) 0 var(--ds-space-5); padding-left: 1.2em; max-width: 66ch; color: var(--ds-text-muted); font-size: var(--ds-size-small); line-height: var(--ds-lh-small); display: grid; gap: var(--ds-space-1); }
+  .ex-card { background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-m); padding: var(--ds-space-5); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--ds-space-3); align-items: center; }
+  .form-grid, .frame-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--ds-space-5); }
+  .tile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: var(--ds-space-3); }
+  .tile-grid :global(.ds-tile) { min-height: 120px; }
+  .flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--ds-space-5); }
+  .flow-grid :global(.flow-demo) { height: 120px; margin-top: var(--ds-space-2); }
+  /* The demo nav sits in its box instead of sticking to the top of the page. */
+  .nav-demo :global(.site-header) { position: relative; z-index: 1; }
+  .nav-demo :global(.container) { padding-inline: 0; }
+  .hero-demo :global(.container) { padding-inline: 0; }
+  .hero-demo :global(.hero) { padding-block: 0; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ds-space-3); }
+  .swatch { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-m); overflow: hidden; background: var(--ds-surface); font-size: var(--ds-size-caption); line-height: var(--ds-lh-caption); }
+  .swatch i { display: block; height: 64px; }
+  .swatch div { padding: var(--ds-space-2) var(--ds-space-3); display: grid; gap: var(--ds-space-1); }
+  .swatch code { font-size: var(--ds-size-caption); line-height: var(--ds-lh-caption); color: var(--ds-text-muted); }
+  .type-row { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: var(--ds-space-4); align-items: baseline; padding: var(--ds-space-4) 0; border-top: 1px solid var(--ds-border); }
+  .type-row:first-child { border-top: 0; }
+  .type-row > code { font-size: var(--ds-size-caption); line-height: var(--ds-lh-caption); color: var(--ds-text-muted); }
+  .type-row > p { overflow-wrap: anywhere; min-width: 0; }
+  .space { display: grid; gap: var(--ds-space-2); }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--ds-space-4); }
+  .icons li { display: flex; align-items: center; gap: var(--ds-space-3); }
+  .space-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-3); font: var(--ds-w-regular) var(--ds-size-caption) / var(--ds-lh-caption) var(--ds-mono); color: var(--ds-text-muted); }
+  .space-row span { width: 110px; }
+  .space-row i { display: block; height: 14px; background: var(--ds-after); border-radius: 0; }
+  #contrast-table :global(.pass) { font-weight: var(--ds-w-bold); }
+  #contrast-table :global(.fail) { font-weight: var(--ds-w-bold); text-decoration: underline; }
+  @media (max-width: 37.5rem) { .type-row { grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-1); } }
+</style>
+
+<script>
+  import { replayFlows } from '../../lib/flows';
+
+  const css = getComputedStyle(document.documentElement);
+  const tok = (n: string) => css.getPropertyValue(n).trim();
+
+  // Show each token's current value next to its swatch / space bar.
+  document.querySelectorAll<HTMLElement>('[data-tok]').forEach((el) => (el.textContent = tok(el.dataset.tok!)));
+
+  document.getElementById('replay')?.addEventListener('click', () => {
+    const demo = document.querySelector('[data-flow-demo]');
+    if (demo) replayFlows(demo);
+  });
+
+  // Contrast (WCAG 2 formula), resolved from live tokens.
+  const probe = document.createElement('i');
+  document.body.appendChild(probe);
+  const rgb = (n: string) => {
+    probe.style.color = `var(${n})`;
+    const color = getComputedStyle(probe).color;
+    // Mixed colors come back as color(srgb 0.87 0.98 0.73): 0 to 1, not 0 to 255.
+    const scale = color.startsWith('color(') ? 255 : 1;
+    return (color.match(/\d+(\.\d+)?/g) ?? ['0', '0', '0']).slice(0, 3).map((v) => Number(v) * scale);
+  };
+  const lum = (c: number[]) => {
+    const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: string, b: string) => {
+    const x = lum(rgb(a)), y = lum(rgb(b));
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+  const PAIRS: [string, string, string, number][] = [
+    ['--ds-text', '--ds-bg', 'Body text', 4.5], ['--ds-text-muted', '--ds-bg', 'Muted text', 4.5],
+    ['--ds-text-muted', '--ds-subtle', 'Muted on subtle (placeholders)', 4.5], ['--ds-link', '--ds-bg', 'Link', 4.5],
+    ['--ds-on-action', '--ds-action', 'Primary button', 4.5], ['--ds-on-action-hover', '--ds-action-hover', 'Primary button, hover', 4.5], ['--ds-text', '--ds-action-2-hover', 'Secondary button, hover', 4.5], ['--ds-surface', '--ds-chosen', 'Number of the chosen option', 4.5], ['--ds-text', '--ds-selected', 'Selected row', 4.5],
+    ['--ds-on-emerald', '--ds-block-emerald', 'Emerald block', 4.5], ['--ds-on-sapphire', '--ds-block-sapphire', 'Sapphire block', 4.5],
+    ['--ds-on-amethyst', '--ds-block-amethyst', 'Amethyst block', 4.5], ['--ds-on-citrine', '--ds-block-citrine', 'Citrine block', 4.5], ['--ds-on-mist', '--ds-block-mist', 'Gray section', 4.5], ['--ds-on-lavender', '--ds-block-lavender', 'Lavender block', 4.5], ['--ds-on-wash', '--ds-block-wash', 'Quiet purple block', 4.5],
+    ['--ds-on-ink', '--ds-block-ink', 'Ink block, footer', 4.5], ['--ds-text', '--ds-before-2', 'Text on before tint', 4.5],
+    ['--ds-border-strong', '--ds-surface', 'Input border', 3], ['--ds-border-strong', '--ds-bg', 'Input border on page', 3],
+    ['--ds-focus', '--ds-surface', 'Focus ring', 3], ['--ds-after', '--ds-surface', 'After band vs card', 3],
+    ['--ds-project-dell-workspace', '--ds-bg', 'Drawing, Workspace page', 3], ['--ds-project-dell-search', '--ds-bg', 'Drawing, Search page', 3], ['--ds-project-insa', '--ds-bg', 'Drawing, Insa page', 3],
+    ['--ds-current', '--ds-block-ink', 'Bar under the current page', 3],
+  ];
+  const tbody = document.querySelector('#contrast-table tbody');
+  if (tbody) {
+    PAIRS.forEach(([f, b, use, min]) => {
+      const r = ratio(f, b);
+      const ok = r >= min;
+      const tr = document.createElement('tr');
+      const sample = document.createElement('th');
+      sample.scope = 'row';
+      const aa = document.createElement('span');
+      aa.className = 'ds-tag';
+      aa.style.cssText = `background:var(${b});color:var(${f});border:1px solid var(--ds-border)`;
+      aa.textContent = 'Aa';
+      sample.append(aa, ` ${f} on ${b}`);
+      const cells = [`${use} (${min}:1)`, `${r.toFixed(2)}:1`, ok ? '✓ Pass' : '✗ Fail'];
+      const tds = cells.map((t, i) => {
+        const td = document.createElement('td');
+        td.textContent = t;
+        if (i === 1) td.className = 'ds-num';
+        if (i === 2) td.className = ok ? 'pass' : 'fail';
+        return td;
+      });
+      tr.append(sample, ...tds);
+      tbody.append(tr);
+    });
+  }
+  probe.remove();
+</script>

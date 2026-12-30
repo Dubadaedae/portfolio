@@ -1,0 +1,55 @@
+---
+/* Big metric. ONLY for numbers with a written method (Dae's rule: every number needs a method).
+   label  = what was measured and over what time.
+   method = how it was measured. Required.
+   No method: while building (dev server) the card shows a dashed "Method needed" warning.
+   In the final build (npm run build) it stops with an error, so it can never go live.
+   Wrap several in <div class="ds-metrics"> for a 1 : 2 row (stacks on phone). */
+import { metricText } from '../../data/site';
+
+interface Props {
+  value: string;
+  label: string;
+  method?: string;
+  tone?: 'paper' | 'emerald' | 'sapphire' | 'amethyst' | 'citrine' | 'ink';
+}
+const { value, label, method = '', tone = 'paper' } = Astro.props;
+const hasMethod = method.trim() !== '';
+// Number of characters, so the number can shrink to fit a narrow card (see .ds-metric__value).
+const chars = Math.max([...value].length, 1);
+
+if (!hasMethod && import.meta.env.PROD) {
+  throw new Error(
+    `Metric "${value}" (${label}) has no method. Every number needs a method before launch. ` +
+      `Add method="..." or remove the metric.`,
+  );
+}
+---
+<div class:list={['ds-metric', tone !== 'paper' && `ds-metric--${tone}`]}>
+  <span class="ds-metric__value" style={`--chars:${chars}`}>{value}</span>
+  <span class="ds-metric__label">{label}<slot /></span>
+  {hasMethod
+    ? <span class="ds-metric__method">{metricText.methodLabel} {method}</span>
+    : <span class="ds-metric__method ds-metric__method--missing">{metricText.methodMissing}</span>}
+</div>
+
+<style is:global>
+  /* container-type lets the number measure its own card (cqi = 1% of the card's inner width). */
+  .ds-metric{container-type:inline-size;display:grid;gap:var(--ds-space-2);align-content:end;padding:var(--ds-space-4) var(--ds-space-5);border-radius:var(--ds-radius-m);background:var(--ds-block-paper);color:var(--ds-on-paper);border:1px solid var(--ds-border);min-width:0}
+  /* Full size when it fits. In a narrow card it shrinks so the number stays on one line:
+     each character is at most about 0.71 of the font size wide (measured), so .75 leaves a margin. overflow-wrap stays as a last resort. */
+  /* font-exception: the metric token, but smaller when a long number would not fit its box */
+  .ds-metric__value{font:var(--ds-w-black) round(down, min(var(--ds-size-metric), calc(100cqi / (var(--chars) * .75))), 2px)/var(--ds-lh-big) var(--ds-font);letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .ds-metric__label{font:var(--ds-w-medium) var(--ds-size-small)/var(--ds-lh-small) var(--ds-font)}
+  .ds-metric__method{font:var(--ds-w-regular) var(--ds-size-caption)/var(--ds-lh-caption) var(--ds-font)}
+  /* Missing method: same pattern as form errors (no red in the palette): a thick dashed border and a "!". */
+  .ds-metric__method--missing{justify-self:start;padding:var(--ds-space-1) var(--ds-space-3);border:2px dashed currentColor;border-radius:var(--ds-radius-s);font-weight:var(--ds-w-bold)}
+  .ds-metric__method--missing::before{content:"! ";}
+  .ds-metric--emerald {background:var(--ds-block-emerald); color:var(--ds-on-emerald); border-color:transparent}
+  .ds-metric--sapphire{background:var(--ds-block-sapphire);color:var(--ds-on-sapphire);border-color:transparent}
+  .ds-metric--amethyst{background:var(--ds-block-amethyst);color:var(--ds-on-amethyst);border-color:transparent}
+  .ds-metric--citrine {background:var(--ds-block-citrine); color:var(--ds-on-citrine); border-color:transparent}
+  .ds-metric--ink     {background:var(--ds-block-ink);     color:var(--ds-on-ink);     border-color:transparent}
+  .ds-metrics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--ds-space-3)}
+  @media (max-width: 47.99rem){ .ds-metrics{grid-template-columns:minmax(0,1fr)} }
+</style>

@@ -1,0 +1,26 @@
+---
+/* ChoiceGroup: checkboxes (pick any) or radios (pick one), with a legend. */
+interface Choice { label: string; value?: string; checked?: boolean }
+interface Props {
+  legend: string;
+  name: string;
+  type?: 'checkbox' | 'radio';
+  choices: Choice[];
+}
+const { legend, name, type = 'checkbox', choices } = Astro.props;
+---
+<fieldset class="ds-fieldset">
+  <legend>{legend}</legend>
+  {choices.map((c) => (
+    <label class="ds-check">
+      <input type={type} name={name} value={c.value ?? c.label} checked={c.checked} /> {c.label}
+    </label>
+  ))}
+</fieldset>
+
+<style is:global>
+  .ds-fieldset{border:0;padding:0;margin:0;display:grid;gap:var(--ds-space-1);min-width:0}
+  .ds-fieldset legend{font:var(--ds-w-bold) var(--ds-size-small)/var(--ds-lh-title) var(--ds-font);margin-bottom:var(--ds-space-2);padding:0}
+  .ds-check{display:flex;align-items:center;gap:var(--ds-space-2);min-height:32px;font-size:var(--ds-size-body);line-height:var(--ds-lh-body);cursor:pointer}
+  .ds-check input{width:20px;height:20px;margin:0;accent-color:var(--ds-text)}
+</style>

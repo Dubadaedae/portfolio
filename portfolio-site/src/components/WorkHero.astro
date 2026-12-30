@@ -1,0 +1,10 @@
+---
+import { workPage } from '../data/site';
+import SectionHead from './ds/SectionHead.astro';
+---
+
+<section class="section" aria-labelledby="work-hero-heading">
+  <div class="container">
+    <SectionHead id="work-hero-heading" level={1} size="h2" title={workPage.heroHeading} sub={workPage.heroText} />
+  </div>
+</section>

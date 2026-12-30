@@ -1,0 +1,163 @@
+/* Base styles shared by every page. Uses --ds-* tokens from tokens.css only.
+   Component styles live inside each component file (src/components/ds/*.astro). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Smooth scroll only when the user has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-calm]) {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ds-bg);
+  color: var(--ds-text);
+  font: var(--ds-w-regular) var(--ds-size-body) / var(--ds-lh-body) var(--ds-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p, figure {
+  margin: 0;
+}
+
+/* Headings default to Black weight. Size comes from a type class or component. */
+h1, h2, h3, h4 {
+  font-weight: var(--ds-w-black);
+  line-height: var(--ds-lh-big);
+}
+
+a {
+  color: inherit;
+}
+
+code {
+  font-family: var(--ds-mono);
+  /* font-exception: code is one step (2px) smaller than the text around it, so it stays even */
+  font-size: calc(1em - 2px);
+}
+
+ul.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* List items inside grids may shrink below their content width. */
+ul.plain-list > li {
+  min-width: 0;
+}
+
+/* Visible keyboard focus everywhere: a paper gap, then an ink ring. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus-ring);
+  border-radius: var(--ds-radius-s);
+}
+
+/* ---------- Type classes (the Strong scale) ---------- */
+.t-hero    { font: var(--ds-w-black) var(--ds-size-hero) / var(--ds-lh-big) var(--ds-font); letter-spacing: var(--ds-track-tight); text-wrap: balance; }
+.t-metric  { font: var(--ds-w-black) var(--ds-size-metric) / var(--ds-lh-big) var(--ds-font); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.t-h2      { font: var(--ds-w-black) var(--ds-size-h2) / var(--ds-lh-big) var(--ds-font); letter-spacing: -.02em; }
+.t-h3      { font: var(--ds-w-black) var(--ds-size-h3) / var(--ds-lh-big) var(--ds-font); letter-spacing: -.015em; }
+.t-h4      { font: var(--ds-w-black) var(--ds-size-h4) / var(--ds-lh-big) var(--ds-font); letter-spacing: -.015em; }
+.t-lead    { font-size: var(--ds-size-lead); line-height: var(--ds-lh-body); max-width: 38ch; }
+.t-read    { font-size: var(--ds-size-read); line-height: var(--ds-lh-read); max-width: var(--ds-read-max); }
+.t-small   { font-size: var(--ds-size-small); line-height: var(--ds-lh-small); }
+.t-caption { font-size: var(--ds-size-caption); line-height: var(--ds-lh-caption); color: var(--ds-text-muted); }
+
+/* ---------- Layout helpers ---------- */
+.container {
+  width: 100%;
+  max-width: var(--ds-max);
+  margin-inline: auto;
+  padding-inline: var(--ds-gutter);
+}
+
+.section {
+  padding-block: var(--ds-space-8);
+}
+
+/* The big sections of the home page get more air than sections on other pages. */
+.section--roomy {
+  padding-block: var(--ds-space-9);
+}
+
+@media (min-width: 48rem) {
+  .section--roomy {
+    padding-block: var(--ds-space-10);
+  }
+}
+
+/* Empty, labeled placeholder box. Shows where real content will go. */
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ds-space-4);
+  border: 2px dashed var(--ds-border-strong);
+  border-radius: var(--ds-radius-m);
+  background: var(--ds-subtle);
+  color: var(--ds-text-muted);
+  font-size: var(--ds-size-small);
+  line-height: var(--ds-lh-small);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Hidden visually, still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  /* space-exception: the standard way to hide text on screen but keep it for screen readers */
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* "Skip to content": off screen until it gets keyboard focus. */
+.skip-link {
+  position: absolute;
+  top: var(--ds-space-2);
+  left: var(--ds-space-2);
+  z-index: 20;
+  padding: var(--ds-space-2) var(--ds-space-4);
+  background: var(--ds-block-ink);
+  color: var(--ds-on-ink);
+  border-radius: var(--ds-radius-s);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* main receives focus from the skip link; no ring needed on the whole page. */
+main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* ---------- Calm mode: no motion ----------
+   Set by the script in BaseLayout.astro. Follows the visitor's own
+   "reduce motion" setting. */
+html[data-calm] *,
+html[data-calm] *::before,
+html[data-calm] *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+}

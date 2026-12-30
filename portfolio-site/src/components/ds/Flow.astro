@@ -1,0 +1,48 @@
+---
+/* Flow ribbons: many thin light "before" ribbons become one thick "after" band: violet, or the main color of the project on a project page.
+   Thickness and count tell the story, not color alone. Shapes are illustrative, never data.
+   kind: merge (several inputs → one) · tangle (looping threads → side by side as one band) · braid (two threads woven) ·
+   apps, clues, talk (case study stories: symbols → threads → one symbol; horizontal, about 72px tall).
+   still = no drawing animation. Calm mode also stops it.
+   The box needs a height: set it with a class or style, or put it in a flex/grid parent. */
+import type { FlowKind, Orient } from '../../lib/flows';
+interface Props {
+  kind?: FlowKind;
+  seed?: number;
+  orient?: Orient;
+  scale?: number;
+  still?: boolean;
+  class?: string;
+  style?: string;
+}
+const { kind = 'merge', seed = 1, orient = 'h', scale = 1, still = false, class: extra, style } = Astro.props;
+---
+<div
+  class:list={['ds-flow', still && 'is-drawn', extra]}
+  style={style}
+  data-flow={kind}
+  data-seed={seed}
+  data-o={orient}
+  data-scale={scale}
+  aria-hidden="true"
+></div>
+
+<style is:global>
+  .ds-flow{position:relative;min-height:48px}
+  /* A tangle has no loose ends: its threads start outside the box and are cut at the edge. */
+  .ds-flow[data-flow="tangle"]{overflow:clip}
+  .ds-flow > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ds-rib{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ds-draw var(--ds-dur-draw) var(--ds-ease) forwards;animation-delay:calc(var(--i,0)*70ms)}
+  /* Flat ends, so the threads of a tangle end together as one clean band. */
+  .ds-rib.ds-thread{stroke-linecap:butt;stroke-linejoin:round}
+  /* On the open page, each thread starts with a round end. */
+  .ds-rib.ds-thread.is-open{stroke-linecap:round}
+  .ds-flow.is-drawn .ds-rib{animation:none;stroke-dashoffset:0}
+  @keyframes ds-draw{to{stroke-dashoffset:0}}
+</style>
+
+<script>
+  import { mountFlows } from '../../lib/flows';
+  // Draw after layout, so each flow matches its box size.
+  mountFlows();
+</script>

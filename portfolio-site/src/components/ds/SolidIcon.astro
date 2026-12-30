@@ -1,0 +1,14 @@
+---
+/* SolidIcon. One big filled icon at the bottom of a tile: a small picture for the text.
+   Its color comes from the tile (--ds-tile-icon in Tile.astro). It is decoration: screen readers hear only the words.
+   The icons are from Tabler Icons, filled style; the list is in src/data/icons.ts. */
+import { solidIcons, type SolidIconName } from '../../data/icons';
+interface Props { name: SolidIconName }
+const { name } = Astro.props;
+if (!solidIcons[name]) throw new Error(`No filled icon called "${name}". The names are in src/data/icons.ts.`);
+---
+<svg class="ds-solid" viewBox="0 0 24 24" aria-hidden="true" set:html={solidIcons[name]} />
+
+<style is:global>
+  .ds-solid{display:block;flex:none;width:var(--ds-icon-solid);height:var(--ds-icon-solid);fill:var(--ds-tile-icon,currentColor)}
+</style>

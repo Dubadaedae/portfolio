@@ -1,0 +1,24 @@
+---
+/* A short list of skills as rounded labels: an icon and a few words each.
+   They sit side by side and wrap to the next line when there is no more room.
+   They are not buttons: no border, no hover. */
+import Icon from './Icon.astro';
+import type { IconName } from '../../data/icons';
+interface Props {
+  skills: { icon: IconName; label: string }[];
+}
+const { skills } = Astro.props;
+---
+<ul class="ds-skills">
+  {skills.map(({ icon, label }) => <li><Icon name={icon} /><span>{label}</span></li>)}
+</ul>
+
+<style is:global>
+  .ds-skills{display:flex;flex-wrap:wrap;gap:var(--ds-space-3);margin:0;padding:0;list-style:none}
+  .ds-skills li{display:flex;align-items:center;gap:var(--ds-space-2);padding:var(--ds-space-3) var(--ds-space-5) var(--ds-space-3) var(--ds-space-4);border-radius:var(--ds-radius-pill);background:var(--ds-block-wash);color:var(--ds-on-wash);font:var(--ds-w-bold) var(--ds-size-body)/var(--ds-lh-title) var(--ds-font)}
+  .ds-skills .ds-icon{color:var(--ds-link)}
+  @media (max-width:47.99rem){
+    .ds-skills{gap:var(--ds-space-2)}
+    .ds-skills li{padding:var(--ds-space-2) var(--ds-space-4) var(--ds-space-2) var(--ds-space-3)}
+  }
+</style>

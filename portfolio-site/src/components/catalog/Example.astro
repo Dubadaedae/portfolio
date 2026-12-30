@@ -1,0 +1,67 @@
+---
+/* Catalog only (not part of the design system).
+   Shows one live example, its options (props), the code to call it,
+   and the file to open to change it. */
+interface Props {
+  title?: string;
+  /** Path of the component file, shown so you know what to edit. */
+  file?: string;
+  /** One line per option, e.g. "variant: primary | secondary | ghost". */
+  props?: string[];
+  /** How to call it. Shown under "Show code" with a Copy button. */
+  code?: string;
+  /** bg = page color behind the demo (for tiles, heroes); surface = card. */
+  bg?: 'surface' | 'bg';
+}
+const { title, file, props = [], code, bg = 'surface' } = Astro.props;
+---
+<div class="ex">
+  {(title || file) && (
+    <div class="ex__head">
+      {title && <h3 class="ex__title">{title}</h3>}
+      {file && <span class="ex__file">Edit: <code>{file}</code></span>}
+    </div>
+  )}
+  <div class:list={['ex__demo', bg === 'bg' && 'ex__demo--bg']}><slot /></div>
+  {props.length > 0 && (
+    <ul class="ex__props">{props.map((p) => <li><code>{p}</code></li>)}</ul>
+  )}
+  {code && (
+    <details class="ex__code">
+      <summary>Show code</summary>
+      <div class="ex__box">
+        <pre tabindex="0"><code>{code.trim()}</code></pre>
+        <button class="ds-btn ds-btn--secondary ds-btn--small ex__copy" type="button" data-copy>Copy</button>
+      </div>
+    </details>
+  )}
+</div>
+
+<style>
+  .ex { display: grid; gap: var(--ds-space-3); min-width: 0; }
+  .ex + :global(.ex) { margin-top: var(--ds-space-6); }
+  .ex__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ds-space-1) var(--ds-space-4); }
+  .ex__title { font: var(--ds-w-bold) var(--ds-size-body) / var(--ds-lh-title) var(--ds-font); }
+  .ex__file { font-size: var(--ds-size-caption); line-height: var(--ds-lh-caption); color: var(--ds-text-muted); }
+  .ex__demo { background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-m); padding: var(--ds-space-5); min-width: 0; }
+  .ex__demo--bg { background: var(--ds-bg); }
+  .ex__props { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
+  .ex__props code { display: inline-block; padding: var(--ds-space-1) var(--ds-space-2); border-radius: var(--ds-radius-s); background: var(--ds-subtle); font-size: var(--ds-size-caption); line-height: var(--ds-lh-caption); color: var(--ds-text); }
+  .ex__code summary { cursor: pointer; width: max-content; padding: var(--ds-space-2) 0; font: var(--ds-w-bold) var(--ds-size-caption) / var(--ds-lh-caption) var(--ds-font); color: var(--ds-link); }
+  .ex__box { position: relative; }
+  /* space-exception: 90px keeps the code clear of the Copy button */
+  .ex__box pre { margin: var(--ds-space-2) 0 0; padding: var(--ds-space-4) var(--ds-space-4); padding-right: 90px; background: var(--ds-subtle); border-radius: var(--ds-radius-s); overflow: auto; max-height: 340px; font: var(--ds-w-regular) var(--ds-size-caption) / var(--ds-lh-caption) var(--ds-mono); color: var(--ds-text); }
+  .ex__copy { position: absolute; top: 12px; right: 10px; }
+</style>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
+    if (!btn) return;
+    const text = btn.parentElement?.querySelector('pre')?.textContent ?? '';
+    navigator.clipboard?.writeText(text).then(() => {
+      btn.textContent = 'Copied';
+      setTimeout(() => (btn.textContent = 'Copy'), 1500);
+    });
+  });
+</script>

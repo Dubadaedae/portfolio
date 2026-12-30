@@ -1,0 +1,52 @@
+---
+/* PagePreview. A small card that shows the page a link opens, like a link preview in Google Docs:
+   the top of the page, then an icon, the name and one detail. The whole card is one link, in a new tab.
+   Without an image it shows the icon, big. Never draw a page that is not real. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { IconName } from '../../data/icons';
+import { site } from '../../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  detail: string;
+  icon: IconName;
+  tone?: 'violet' | 'sapphire';
+  /** A picture of the top of the page. */
+  image?: ImageMetadata;
+}
+const { href, title, detail, icon, tone = 'violet', image } = Astro.props;
+---
+<a class:list={['ds-preview', `ds-preview--${tone}`]} href={href} target="_blank" rel="noopener">
+  <span class="ds-preview__page">
+    {image
+      ? <Image src={image} alt="" widths={[320, 640, 900]} sizes="(min-width: 48rem) 280px, 50vw" />
+      : <span class="ds-preview__empty"><Icon name={icon} /></span>}
+  </span>
+  <span class="ds-preview__bar">
+    <span class="ds-preview__badge"><Icon name={icon} /></span>
+    <span class="ds-preview__words"><strong>{title}</strong><span>{detail}</span></span>
+    <span class="visually-hidden"> {site.newTabText}</span>
+  </span>
+</a>
+
+<style is:global>
+  .ds-preview{--badge:var(--ds-after);display:flex;flex-direction:column;height:100%;overflow:hidden;border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius-m);background:var(--ds-surface);color:var(--ds-text);text-decoration:none;transition:border-color var(--ds-dur-ui)}
+  .ds-preview--sapphire{--badge:var(--ds-draw-sapphire)}
+  .ds-preview:hover{border-color:var(--ds-text)}
+  .ds-preview:hover .ds-preview__bar{background:var(--ds-block-wash)}
+  .ds-preview:focus-visible{outline:0;box-shadow:var(--ds-focus-ring)}
+  .ds-preview__page{display:block;height:150px;overflow:hidden}
+  /* A little wider than the card, so the empty edges of the page are cut off. */
+  .ds-preview__page img{display:block;width:108%;max-width:none;height:auto;margin:-2% 0 0 -4%}
+  .ds-preview__empty{display:grid;place-items:center;height:100%;background:var(--ds-block-wash);color:var(--badge)}
+  .ds-preview__empty .ds-icon{width:var(--ds-icon-solid);height:var(--ds-icon-solid)}
+  .ds-preview__bar{flex:1;display:flex;align-items:center;gap:var(--ds-space-2);padding:var(--ds-space-2) var(--ds-space-3);border-top:1px solid var(--ds-border-strong);transition:background-color var(--ds-dur-ui)}
+  .ds-preview__badge{display:grid;place-items:center;flex:none;width:var(--ds-space-6);height:var(--ds-space-6);border-radius:var(--ds-radius-s);background:var(--badge);color:var(--ds-surface)}
+  .ds-preview__words{display:grid;min-width:0;font:var(--ds-w-regular) var(--ds-size-caption)/var(--ds-lh-caption) var(--ds-font);color:var(--ds-text-muted)}
+  .ds-preview__words strong{font:var(--ds-w-bold) var(--ds-size-small)/var(--ds-lh-title) var(--ds-font);color:var(--ds-text)}
+  /* Very small phones: no room for the small icon next to the words. */
+  @media (max-width:21rem){.ds-preview__badge{display:none}}
+</style>

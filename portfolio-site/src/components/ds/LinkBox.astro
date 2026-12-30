@@ -1,0 +1,29 @@
+---
+/* LinkBox. A slim white box for a link to another page or file: icon, name, small arrow.
+   The whole box is one link, in a new tab. Same line and corners as the white bento tiles. */
+import type { IconName } from '../../data/icons';
+import { site } from '../../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  icon: IconName;
+}
+const { href, title, icon } = Astro.props;
+---
+<a class="ds-linkbox" href={href} target="_blank" rel="noopener">
+  <Icon name={icon} />
+  <span>{title}<span class="visually-hidden"> {site.newTabText}</span></span>
+  <Icon name="arrow-up-right" />
+</a>
+
+<style is:global>
+  .ds-linkbox{display:flex;align-items:center;gap:var(--ds-space-3);height:100%;padding:var(--ds-space-4);border:var(--ds-border-width) solid var(--ds-border-tile);border-radius:var(--ds-radius-m);background:var(--ds-surface);color:var(--ds-text);font:var(--ds-w-heavy) var(--ds-size-body)/var(--ds-lh-title) var(--ds-font);text-decoration:none;transition:background-color var(--ds-dur-ui),border-color var(--ds-dur-ui)}
+  .ds-linkbox:hover{background:var(--ds-selected);border-color:transparent}
+  .ds-linkbox:focus-visible{outline:0;box-shadow:var(--ds-focus-ring)}
+  .ds-linkbox .ds-icon{flex:none;width:24px;height:24px}
+  .ds-linkbox .ds-icon:last-child{width:20px;height:20px;margin-left:auto}
+  /* Very small phones: no room for the arrow next to the name. */
+  @media (max-width:21rem){.ds-linkbox .ds-icon:last-child{display:none}}
+</style>

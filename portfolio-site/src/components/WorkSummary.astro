@@ -1,0 +1,46 @@
+---
+import { home } from '../data/site';
+import { featuredCaseStudies } from '../data/caseStudies';
+import SectionHead from './ds/SectionHead.astro';
+import Button from './ds/Button.astro';
+import Icon from './ds/Icon.astro';
+import WorkRow from './WorkRow.astro';
+---
+
+<section id="work" class="section section--roomy work-summary" aria-labelledby="work-summary-heading">
+  <div class="container">
+    <SectionHead id="work-summary-heading" size="h3" title={home.workSummaryHeading} />
+    <ul class="rows plain-list">
+      {featuredCaseStudies.map((study) => <li><WorkRow study={study} /></li>)}
+    </ul>
+    <p class="see-all"><Button variant="ghost" href="/work">{home.seeAllWorkText}<Icon name="arrow-right" /></Button></p>
+  </div>
+</section>
+
+<style>
+  .work-summary {
+    --ds-border: var(--ds-border-on-mist);
+    background: var(--ds-block-mist);
+    color: var(--ds-on-mist);
+    /* The sticky nav must not cover the heading when a link jumps here. Same as About. */
+    scroll-margin-top: var(--ds-space-8);
+  }
+
+  /* The section ends with a quiet button, so it needs less space below it than the other sections. */
+  .work-summary.section--roomy {
+    padding-bottom: var(--ds-space-7);
+  }
+
+  .work-summary :global(.ds-section-head) {
+    margin-bottom: var(--ds-space-8);
+  }
+
+  .rows > li:last-child {
+    border-bottom: 1px solid var(--ds-border);
+  }
+
+  .see-all {
+    margin-top: var(--ds-space-4);
+    margin-bottom: 0;
+  }
+</style>

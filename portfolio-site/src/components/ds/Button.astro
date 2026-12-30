@@ -1,0 +1,47 @@
+---
+/* Button. Primary = the one main action in an area. Secondary = the rest. Ghost = low weight.
+   Softly rounded corners. With the mouse on it, the color changes with a soft fade; a ghost button only gets an underline.
+   Never restyle a button where it is used: change it here.
+   Give href to make a link (goes somewhere); leave it out for a <button> (does something).
+   as="span": only the look, for a row that is already one big link (WorkRow). */
+interface Props {
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'default' | 'small';
+  href?: string;
+  as?: 'span';
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  class?: string;
+  [key: string]: unknown; // extra attributes pass through (aria-*, data-*)
+}
+const { variant = 'primary', size = 'default', href, as, type = 'button', disabled = false, class: extra, ...rest } = Astro.props;
+const cls = ['ds-btn', `ds-btn--${variant}`, size === 'small' && 'ds-btn--small', extra];
+---
+{as === 'span'
+  ? <span class:list={cls} {...rest}><slot /></span>
+  : href
+  ? <a class:list={cls} href={href} {...rest}><slot /></a>
+  : <button class:list={cls} type={type} disabled={disabled} {...rest}><slot /></button>}
+
+<style is:global>
+  .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--ds-space-2);min-height:44px;padding:var(--ds-space-2) var(--ds-space-5);border-radius:var(--ds-radius-s);border:2px solid transparent;background-color:transparent;font:var(--ds-w-bold) var(--ds-size-small)/var(--ds-lh-title) var(--ds-font);text-decoration:none;cursor:pointer;transition:background-color var(--ds-dur-ui),color var(--ds-dur-ui),border-color var(--ds-dur-ui),transform var(--ds-dur-ui)}
+  .ds-btn:active{transform:translateY(1px)}
+  /* The thin line is always there, but only visible on hover, so the button never changes size. */
+  .ds-btn--primary{background-color:var(--ds-action);color:var(--ds-on-action);border-width:1px}
+  .ds-btn--primary:hover{background-color:var(--ds-action-hover);color:var(--ds-on-action-hover);border-color:var(--ds-on-action-hover)}
+  /* Hover is a pale tint: the outline and the words stay, so it never looks like a primary button. */
+  .ds-btn--secondary{color:var(--ds-text);border-color:var(--ds-text)}
+  .ds-btn--secondary:hover{background-color:var(--ds-action-2-hover)}
+  .ds-btn--ghost{color:var(--ds-link)}
+  /* Only the words are underlined, not the icon. The same line as in TextLink. */
+  .ds-btn--ghost:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+  .ds-btn--small{min-height:34px;padding:var(--ds-space-1) var(--ds-space-4);font-size:var(--ds-size-caption);line-height:var(--ds-lh-title)}
+  /* No space at the sides, in any size: the words line up with the text above them.
+     So the keyboard outline sits further out, not on the letters. */
+  .ds-btn--ghost{padding-inline:0;border-inline-width:0}
+  .ds-btn--ghost:focus-visible{box-shadow:none;outline:2px solid var(--ds-focus);outline-offset:var(--ds-space-2)}
+  .ds-btn:disabled,.ds-btn[aria-disabled="true"]{background:var(--ds-subtle);color:var(--ds-text-muted);border-color:var(--ds-border-strong);border-style:dashed;cursor:not-allowed;transform:none}
+  .ds-btn--primary:disabled,.ds-btn--primary[aria-disabled="true"]{border-width:2px}
+  /* A ghost button stays quiet when it is off: gray words, no box. */
+  .ds-btn--ghost:disabled,.ds-btn--ghost[aria-disabled="true"]{background:transparent;border-color:transparent;text-decoration:none}
+</style>

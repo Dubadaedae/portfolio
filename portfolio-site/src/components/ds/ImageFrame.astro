@@ -1,0 +1,38 @@
+---
+/* Image frame: a fixed ratio, so the page doesn't jump while images load.
+   No src = a dashed placeholder showing what will go there.
+   Alt text is required whenever there is an image. */
+interface Props {
+  src?: string;
+  alt?: string;
+  ratio?: '4x3' | '16x9' | '1x1' | '3x4';
+  caption?: string;
+  outlined?: boolean;
+  /** Placeholder title and note, used when there is no src. */
+  placeholder?: string;
+  note?: string;
+  class?: string;
+}
+const { src, alt = '', ratio = '4x3', caption, outlined = false, placeholder = 'Image to come', note, class: extra } = Astro.props;
+---
+<figure class:list={['ds-frame', `ds-frame--${ratio}`, outlined && 'ds-frame--outlined', extra]}>
+  <div class="ds-frame__media">
+    {src
+      ? <img src={src} alt={alt} loading="lazy" decoding="async" />
+      : <div class="ds-frame__placeholder"><b>{placeholder}</b>{note}</div>}
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style is:global>
+  .ds-frame{margin:0;display:grid;gap:var(--ds-space-2);min-width:0}
+  .ds-frame__media{position:relative;overflow:hidden;border-radius:var(--ds-radius-m);background:var(--ds-subtle);aspect-ratio:4/3}
+  .ds-frame--16x9 .ds-frame__media{aspect-ratio:16/9}
+  .ds-frame--1x1 .ds-frame__media{aspect-ratio:1/1}
+  .ds-frame--3x4 .ds-frame__media{aspect-ratio:3/4}
+  .ds-frame__media img{display:block;width:100%;height:100%;object-fit:cover}
+  .ds-frame--outlined .ds-frame__media{border:1px solid var(--ds-border)}
+  .ds-frame__placeholder{position:absolute;inset:0;display:grid;place-content:center;gap:var(--ds-space-1);text-align:center;padding:var(--ds-space-3);border:2px dashed var(--ds-border-strong);border-radius:inherit;font-size:var(--ds-size-caption);line-height:var(--ds-lh-caption);color:var(--ds-text-muted)}
+  .ds-frame__placeholder b{font-size:var(--ds-size-small);line-height:var(--ds-lh-small);color:var(--ds-text)}
+  .ds-frame figcaption{font-size:var(--ds-size-caption);line-height:var(--ds-lh-caption);color:var(--ds-text-muted)}
+</style>

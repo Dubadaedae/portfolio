@@ -1,0 +1,76 @@
+---
+/* The ribbon under the home hero, as wide as the page. Colorful threads move slowly, meet in the middle and become one
+   thin line that turns black. From 768px wide, the line fades into the words. Below that, there is no room beside the
+   line, so the words sit above it. No pause button (Dae).
+   "Reduce motion": the finished drawing, no movement. The drawing is in ../lib/heroRibbon.ts. */
+interface Props { words: string }
+const { words } = Astro.props;
+---
+<div class="ribbon" data-hero-ribbon>
+  <svg aria-hidden="true" focusable="false"></svg>
+  <p class="words" data-ribbon-words>{words}</p>
+</div>
+
+<style>
+  .ribbon {
+    --ds-after: var(--ds-text); /* here the threads become a black line, not a purple band */
+    --tall: 120px;
+    --fan: 1.6; /* how much taller the threads are at the left edge */
+    --line: 12px; /* thickness of the black line */
+    position: relative;
+    height: var(--tall);
+    margin-block: var(--ds-space-8);
+  }
+
+  svg {
+    position: absolute;
+    left: 0;
+    top: calc(var(--tall) * (1 - var(--fan)) / 2);
+    width: 100%;
+    height: calc(var(--tall) * var(--fan));
+    overflow: hidden;
+    fill: none;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  /* Phone: above the threads, at the right. */
+  .words {
+    position: absolute;
+    right: var(--ds-gutter);
+    bottom: calc(100% + var(--ds-space-3));
+    font: var(--ds-w-heavy) var(--ds-size-body) / var(--ds-lh-title) var(--ds-font);
+    white-space: nowrap;
+  }
+
+  /* From here there is room for the words right above the line. */
+  @media (min-width: 30rem) {
+    .words {
+      bottom: calc(50% + var(--line) / 2 + var(--ds-space-3));
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .ribbon {
+      --tall: min(220px, 19vw);
+      --fan: 1.8;
+      --line: 19px;
+      margin-block: calc(var(--ds-space-9) + var(--ds-space-2)) calc(var(--ds-space-10) + var(--ds-space-4));
+    }
+
+    .words {
+      /* At the end of the line, and level with it. On a wide screen the words end a little to the right of the page content (Dae). */
+      top: 50%;
+      right: max(var(--ds-gutter), (100% - var(--ds-max)) / 2 + var(--ds-gutter) / 2);
+      bottom: auto;
+      font: var(--ds-w-black) var(--ds-size-h4) / var(--ds-lh-big) var(--ds-font);
+      letter-spacing: -.015em;
+      translate: 0 -54%; /* the middle of the small letters, not of the text box */
+    }
+  }
+</style>
+
+<script>
+  import { mountHeroRibbon } from '../lib/heroRibbon';
+  document.querySelectorAll<HTMLElement>('[data-hero-ribbon]').forEach(mountHeroRibbon);
+</script>

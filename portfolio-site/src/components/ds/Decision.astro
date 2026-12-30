@@ -1,0 +1,47 @@
+---
+/* Decision branch: one trunk splits into options; the chosen one continues as the thick band.
+   Drawn on the server (works without JavaScript). Numbers on the drawing match the list,
+   and the list says "(chosen)" to screen readers, so the choice is never color alone. */
+import { decisionDrawing, type DecisionOption } from '../../lib/flows';
+interface Props {
+  options: DecisionOption[];
+  /** Heading for the list, read by screen readers. */
+  label?: string;
+}
+const { options, label = 'Options considered' } = Astro.props;
+const { svg, badges } = decisionDrawing(options);
+---
+<div class="ds-decision">
+  <div class="ds-decision__draw is-drawn" aria-hidden="true">
+    <Fragment set:html={svg} />
+    {badges.map((b) => (
+      <span class:list={['ds-badge', b.chosen && 'is-chosen']} style={`left:${b.left.toFixed(2)}%;top:${b.top.toFixed(2)}%`}>{b.n}</span>
+    ))}
+  </div>
+  <ol class="ds-opts" aria-label={label}>
+    {options.map((o, i) => (
+      <li class:list={[o.chosen && 'is-chosen']}>
+        <span class="ds-opts__n" aria-hidden="true">{i + 1}</span>
+        <div>
+          <b>{o.label}{o.chosen && <span class="visually-hidden"> (chosen)</span>}</b>
+          {o.note && <p>{o.note}</p>}
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style is:global>
+  .ds-decision__draw{position:relative;max-width:640px;margin:var(--ds-space-4) 0 var(--ds-space-3)}
+  .ds-decision__draw svg{display:block;width:100%;height:auto;overflow:visible}
+  .ds-decision__draw .ds-rib{stroke-dashoffset:0;animation:none}
+  .ds-badge{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:var(--ds-w-bold) var(--ds-size-caption) / var(--ds-lh-caption) var(--ds-font);background:var(--ds-surface);border:2px solid var(--ds-unchosen);color:var(--ds-text-muted)}
+  .ds-badge.is-chosen{background:var(--ds-chosen);border-color:var(--ds-chosen);color:var(--ds-surface)}
+  .ds-opts{list-style:none;margin:0;padding:0;display:grid;gap:var(--ds-space-2)}
+  .ds-opts li{display:grid;grid-template-columns:28px 1fr;gap:var(--ds-space-3);align-items:start;padding:var(--ds-space-3) var(--ds-space-4);border-radius:var(--ds-radius-m);border:1px solid var(--ds-border);background:var(--ds-surface)}
+  .ds-opts__n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:var(--ds-w-bold) var(--ds-size-caption) / var(--ds-lh-caption) var(--ds-font);border:2px solid var(--ds-unchosen);color:var(--ds-text-muted)}
+  .ds-opts li.is-chosen{border-color:var(--ds-chosen);box-shadow:inset 0 0 0 1px var(--ds-chosen)}
+  .ds-opts li.is-chosen .ds-opts__n{background:var(--ds-chosen);border-color:var(--ds-chosen);color:var(--ds-surface)}
+  .ds-opts b{font:var(--ds-w-heavy) var(--ds-size-body)/var(--ds-lh-title) var(--ds-font)}
+  .ds-opts p{margin:var(--ds-space-1) 0 0;font-size:var(--ds-size-small);line-height:var(--ds-lh-small);color:var(--ds-text-muted)}
+</style>

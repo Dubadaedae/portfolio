@@ -1,0 +1,20 @@
+---
+/* Text link. Always underlined in running text, so it never depends on color alone.
+   arrow = a stand-alone "read more" style link with a chevron. */
+interface Props {
+  href: string;
+  arrow?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+const { href, arrow = false, class: extra, ...rest } = Astro.props;
+---
+<a class:list={['ds-link', arrow && 'ds-link--arrow', extra]} href={href} {...rest}><slot /></a>
+
+<style is:global>
+  .ds-link{color:var(--ds-link);font-weight:var(--ds-w-medium);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+  .ds-link:hover{text-decoration-thickness:3px}
+  .ds-link--arrow{text-decoration:none;font-weight:var(--ds-w-bold)}
+  .ds-link--arrow::after{content:"";display:inline-block;width:.55em;height:.55em;margin-left:.35em;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg) translateY(-1px);transition:transform var(--ds-dur-ui)}
+  .ds-link--arrow:hover::after{transform:rotate(45deg) translate(2px,-3px)}
+</style>

@@ -1,0 +1,71 @@
+---
+import { site } from '../data/site';
+import TextLink from './ds/TextLink.astro';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="contact">
+      <p class="name t-h4">{site.footerName}</p>
+      <ul class="links plain-list">
+        <li><TextLink href={`mailto:${site.email}`}>{site.email}</TextLink></li>
+        <li>
+          <TextLink href={site.linkedinUrl} target="_blank" rel="noopener">
+            {site.linkedinText}<span class="visually-hidden"> {site.newTabText}</span>
+          </TextLink>
+        </li>
+      </ul>
+    </div>
+    <p class="copyright t-small">{site.copyright}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ds-block-ink);
+    color: var(--ds-on-ink);
+    padding-block: var(--ds-space-7);
+  }
+
+  /* Name on the left, links on the right. Wraps when there is no room. */
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ds-space-4) var(--ds-space-6);
+  }
+
+  .copyright {
+    margin-top: var(--ds-space-5);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2) var(--ds-space-6);
+  }
+
+  /* The ink link color would disappear on the ink footer. Links take the footer's light text color.
+     They stay underlined, so they never depend on color alone. */
+  .site-footer :global(.ds-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  /* Phone: links stack, one per line. */
+  @media (max-width: 47.99rem) {
+    .contact,
+    .links {
+      flex-direction: column;
+      align-items: start;
+    }
+
+    .links {
+      gap: 0;
+    }
+  }
+</style>

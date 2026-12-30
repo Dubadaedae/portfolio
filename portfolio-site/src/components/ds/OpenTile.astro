@@ -1,0 +1,36 @@
+---
+/* OpenTile: a Tile with a title, text that always shows, and a big filled icon in the bottom right corner.
+   Same text sizes as the hero bento: title 18px, text 16px.
+   The tile is only as tall as its content.
+   Text goes in the slot (a <p> or a list). For a list with dashes, use <ul class="ds-open__list">. Slot "media": photos, below the text. Leave out icon when there are photos. */
+import type { ComponentProps } from 'astro/types';
+import Tile from './Tile.astro';
+import SolidIcon from './SolidIcon.astro';
+import type { SolidIconName } from '../../data/icons';
+
+interface Props { title: string; icon?: SolidIconName; tone: ComponentProps<typeof Tile>['tone']; class?: string }
+const { title, icon, tone, class: extra } = Astro.props;
+---
+<Tile tone={tone} class={['ds-open', extra].filter(Boolean).join(' ')}>
+  <h4 class="ds-tile__word ds-tile__word--s ds-open__title">{title}</h4>
+  <div class="ds-open__body"><div><slot /></div>{icon && <SolidIcon name={icon} />}</div>
+  <slot name="media" />
+</Tile>
+
+<style is:global>
+  .ds-tile.ds-open{justify-content:flex-start;gap:var(--ds-space-2);min-height:0;padding:var(--ds-space-4)}
+  .ds-open__title{margin:0}
+  .ds-open p,.ds-open ul{margin:0;font:var(--ds-w-regular) var(--ds-size-small)/var(--ds-lh-small) var(--ds-font)}
+  /* Links take the color of the text around them, because a tile can be dark. */
+  .ds-open .ds-link{color:inherit}
+  /* 24px or more to tap, with space between the links of a list. */
+  .ds-open li{padding-block:var(--ds-space-1)}
+  /* The same short hyphen as in the work rows. */
+  .ds-open__list{padding-left:var(--ds-space-4);list-style:'-  '}
+  .ds-open__list li{padding-block:0}
+  /* Text on the left, icon at the bottom right. Keep the text short: about 3 or 4 lines next to the icon. */
+  .ds-open__body{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--ds-space-4);flex:1 0 auto}
+  .ds-open .ds-solid{align-self:end}
+  .ds-open:has(.ds-photos__view) .ds-open__body{flex:none}
+  .ds-open .ds-photos__view{margin:auto calc(-1*var(--ds-space-4)) calc(-1*var(--ds-space-4))}
+</style>

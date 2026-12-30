@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkHero from '../../components/WorkHero.astro';
+import WorkList from '../../components/WorkList.astro';
+import { workPage } from '../../data/site';
+---
+
+<BaseLayout title={workPage.title} description={workPage.heroText}>
+  <WorkHero />
+  <WorkList />
+</BaseLayout>

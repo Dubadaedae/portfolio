@@ -1,0 +1,65 @@
+/* The look of the growing bentos: GrowTiles and GrowStack. */
+.ds-grow-wrap{container-type:inline-size;min-width:0}
+.ds-grow{--gap:var(--ds-space-3);--pad:var(--ds-space-5);--move:calc(var(--ds-dur-ui)*3.5);display:grid;gap:var(--gap)}
+.ds-grow > .ds-grow__tile{justify-content:flex-start;gap:0;min-height:0;padding:var(--pad)}
+.ds-grow__title{display:flex;align-items:flex-start;gap:.35em;margin:0}
+/* The icon is a little taller than one line, so it is centered on the first line. */
+.ds-grow__title .ds-icon{margin-block:calc((1lh - var(--ds-icon))/2)}
+.ds-grow__title button{all:unset;flex:1;min-width:0;cursor:pointer}
+/* With all tiles open there is nothing to press, so the text can be selected. */
+.ds-grow__title button:disabled{cursor:auto}
+.ds-grow__title button:disabled::after{content:none}
+/* The sentence that explains the boxes, with "Expand all" at the right end of the same line. */
+.ds-grow__hint{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ds-space-4);margin:var(--ds-space-2) 0 var(--ds-space-4);color:var(--ds-text-muted);font-size:var(--ds-size-small);line-height:var(--ds-lh-small)}
+.ds-grow__words{margin:0;text-wrap:balance}
+.ds-grow__hint .ds-btn{position:relative;flex:none;min-height:0;margin-left:auto;margin-right:calc(-1*var(--ds-space-1));padding:0 var(--ds-space-1);border:0;line-height:inherit}
+/* About 44px tall to tap, without making the line taller. */
+.ds-grow__hint .ds-btn::after{content:"";position:absolute;inset:-10px -4px}
+[data-grow=""] .ds-grow__hint{visibility:hidden}
+/* With all tiles open, only the button stays. */
+.ds-grow__hint.is-all .ds-grow__words{display:none}
+/* The whole tile is the button. */
+.ds-grow__title button::after{content:"";position:absolute;inset:0}
+.ds-grow__title button:focus-visible{box-shadow:none}
+.ds-grow__tile:has(button:focus-visible){box-shadow:var(--ds-focus-ring);z-index:3}
+.ds-grow__body p,.ds-grow__body ul{margin:0;padding-top:var(--ds-space-3);font:var(--ds-w-regular) var(--ds-size-body)/var(--ds-lh-body) var(--ds-font)}
+
+/* Above the tile's button, so it can be clicked. The color of the text around it, because the tile can be dark. */
+.ds-grow__body .ds-link{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:var(--ds-size-body);line-height:var(--ds-lh-body)}
+
+/* A link is 44px tall to tap, but its words are not. At the end of a tile, the rest goes into the padding, so the tile does not look empty there. */
+/* space-exception: 10px is the part of the 44px tap area above and below the words */
+.ds-grow__body > .ds-link,.ds-grow__body p .ds-link,.ds-grow__body li:last-child .ds-link{margin-bottom:-10px}
+/* space-exception: same as the line above */
+.ds-grow__body p .ds-link{margin-top:-10px}
+
+/* The script (lib/grow.ts) sets, per tile: --c and --n (place and width in spaces), --full (width when open), --y and --h (place and height in px),
+   and for all: --tall (height of the bento). */
+[data-grow="l"] .ds-grow,[data-grow="m"] .ds-grow{--cols:12}
+[data-grow="m"] .ds-grow{--pad:var(--ds-space-4);--gap:var(--ds-space-2)}
+[data-grow="s"] .ds-grow{--cols:2;--pad:var(--ds-space-3);--gap:var(--ds-space-2)}
+[data-grow="l"] .ds-grow__title,[data-grow="m"] .ds-grow__title{font-size:var(--ds-size-h4);line-height:var(--ds-lh-big)}
+[data-grow="s"] .ds-grow__title{font:var(--ds-w-heavy) var(--ds-size-body)/var(--ds-lh-title) var(--ds-font);letter-spacing:0}
+/* Small tiles: the title may use half of the space on the right. */
+[data-grow="s"] .ds-grow__title{margin-right:calc(-.5*var(--pad))}
+/* Small tablets have room for the bigger title. */
+@container (min-width: 500px){[data-grow="s"] .ds-grow__title{font:var(--ds-w-black) var(--ds-size-h4)/var(--ds-lh-big) var(--ds-font);letter-spacing:var(--ds-track-tight)}}
+/* Narrow phones: one step smaller, so titles fit in a small tile. */
+@container (max-width: 330px){[data-grow="s"] .ds-grow__title{font-size:var(--ds-size-small);line-height:var(--ds-lh-title)}}
+/* The narrowest phones: the icon goes above the title. */
+@container (max-width: 300px){[data-grow="s"] .ds-grow__title{flex-direction:column}[data-grow="s"] .ds-grow__title button{flex:none}}
+[data-grow]:not([data-grow=""]) .ds-grow{--w:calc((100cqw - (var(--cols) - 1)*var(--gap))/var(--cols));position:relative;display:block;height:var(--tall);transition:height var(--move) var(--ds-ease)}
+[data-grow]:not([data-grow=""]) .ds-grow__tile{position:absolute;top:0;left:0;width:calc(var(--n)*(var(--w) + var(--gap)) - var(--gap));height:var(--h);transform:translate(calc(var(--c)*(var(--w) + var(--gap))),var(--y));transition:transform var(--move) var(--ds-ease),width var(--move) var(--ds-ease),height var(--move) var(--ds-ease)}
+[data-grow] .is-open{z-index:2}
+/* The title follows the width of its tile. The text has its final width from the start, so only the title changes lines. */
+[data-grow]:not([data-grow=""]) .ds-grow__body{width:calc(var(--full)*(var(--w) + var(--gap)) - var(--gap) - 2*var(--pad) - 2px);visibility:hidden;opacity:0;transition:opacity var(--ds-dur-ui),visibility 0s var(--ds-dur-ui)}
+[data-grow]:not([data-grow=""]) .is-open .ds-grow__body{visibility:visible;opacity:1;transition:opacity calc(var(--ds-dur-ui)*2) var(--ds-dur-ui),visibility 0s}
+
+/* Calm mode: tiles and text change at once. */
+html[data-calm] [data-grow] *,
+[data-grow].is-still *{transition:none !important}
+
+/* Photos in a growing tile: edge to edge, above the tile's button, so a click opens the gallery. The text comes below them.
+   The script sets --title, so photos next to each other start at the same height. */
+.ds-grow .ds-photos .ds-grow__title{flex:none;min-height:var(--title,0)}
+.ds-grow .ds-photos__view{flex:none;z-index:1;margin:var(--ds-space-4) calc(-1*var(--pad)) 0}

@@ -1,0 +1,55 @@
+# Builds the site and puts it online after every push to main.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  # Adds a "Run workflow" button on GitHub, to publish again without a change.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portfolio-site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: portfolio-site/package-lock.json
+      - run: npm ci
+      # Keeps the resized images, so the next publish is faster.
+      - uses: actions/cache@v6
+        with:
+          path: portfolio-site/node_modules/.astro
+          key: astro-images-${{ github.run_id }}
+          restore-keys: astro-images-
+      # Also runs the font and color checks. If one fails, the live site stays as it is.
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: portfolio-site/dist
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

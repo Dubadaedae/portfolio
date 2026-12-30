@@ -1,0 +1,24 @@
+---
+/* Bento: a grid of Tiles placed by their area prop.
+   It measures ITSELF (container query), not the window: under 440px → 2 columns; 440px+ → 6 columns.
+   Every row is as tall as its content.
+   label: names the group for screen readers. */
+interface Props { label?: string; class?: string }
+const { label, class: extra } = Astro.props;
+---
+<div class="ds-bento-wrap"><div class:list={['ds-bento', extra]} {...(label && { role: 'group', 'aria-label': label })}><slot /></div></div>
+
+<style is:global>
+  .ds-bento-wrap{container-type:inline-size;min-width:0}
+  .ds-bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-bento-gap)}
+  .ds-bento > .ds-tile{min-height:0}
+  .ds-bento > .ds-bento__main{grid-column:1/-1} /* the other tiles follow in pairs, in the order of the page */
+  @container (min-width: 440px){
+    .ds-bento{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .ds-bento > .ds-bento__main{grid-area:1/1/2/4}
+    .ds-bento > .ds-bento__a   {grid-area:1/4/2/7}
+    .ds-bento > .ds-bento__b   {grid-area:2/1/3/3}
+    .ds-bento > .ds-bento__c   {grid-area:2/3/3/5}
+    .ds-bento > .ds-bento__d   {grid-area:2/5/3/7}
+  }
+</style>

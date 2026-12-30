@@ -1,0 +1,40 @@
+---
+/* Table. Always has a caption. Header cells use scope. Number columns align right
+   with tabular figures. The wrapper scrolls sideways on small screens. */
+interface Column { label: string; num?: boolean }
+interface Props {
+  caption: string;
+  columns: Column[];
+  rows: (string | number)[][];
+  /** Index of a row to highlight (a bar on the left, not color alone; also add words in the cell if it matters). */
+  selected?: number;
+}
+const { caption, columns, rows, selected } = Astro.props;
+---
+<div class="ds-table-wrap" tabindex="0" role="region" aria-label={caption}>
+  <table class="ds-table">
+    <caption>{caption}</caption>
+    <thead><tr>{columns.map((c) => <th scope="col" class:list={[c.num && 'ds-num']}>{c.label}</th>)}</tr></thead>
+    <tbody>
+      {rows.map((r, i) => (
+        <tr data-selected={i === selected ? "true" : undefined}>
+          {r.map((cell, j) => j === 0
+            ? <th scope="row">{cell}</th>
+            : <td class:list={[columns[j]?.num && 'ds-num']}>{cell}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style is:global>
+  .ds-table-wrap{overflow-x:auto;border:1px solid var(--ds-border);border-radius:var(--ds-radius-m);background:var(--ds-surface)}
+  .ds-table{width:100%;border-collapse:collapse;font-size:var(--ds-size-small);line-height:var(--ds-lh-small);}
+  .ds-table caption{caption-side:top;text-align:left;padding:var(--ds-space-4) var(--ds-space-4) var(--ds-space-3);font:var(--ds-w-bold) var(--ds-size-small)/var(--ds-lh-title) var(--ds-font)}
+  .ds-table th,.ds-table td{text-align:left;padding:var(--ds-space-3) var(--ds-space-4);border-top:1px solid var(--ds-border);vertical-align:top}
+  .ds-table tbody th{font-weight:var(--ds-w-medium)}
+  .ds-table thead th{background:var(--ds-subtle);font:var(--ds-w-bold) var(--ds-size-label)/var(--ds-lh-label) var(--ds-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ds-text-muted)}
+  .ds-table .ds-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ds-table tbody tr:hover{background:var(--ds-subtle)}
+  .ds-table tr[data-selected="true"]{background:var(--ds-selected);box-shadow:inset 4px 0 0 var(--ds-text)}
+</style>

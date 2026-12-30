@@ -1,0 +1,24 @@
+---
+import { workPage } from '../data/site';
+import { caseStudies } from '../data/caseStudies';
+import WorkRow from './WorkRow.astro';
+---
+
+<section class="section work-list" aria-labelledby="work-list-heading">
+  <div class="container">
+    <h2 id="work-list-heading" class="visually-hidden">{workPage.listHeading}</h2>
+    <ul class="rows plain-list">
+      {caseStudies.map((study) => <li><WorkRow study={study} /></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .work-list {
+    padding-top: 0;
+  }
+
+  .rows > li:last-child {
+    border-bottom: 1px solid var(--ds-border);
+  }
+</style>

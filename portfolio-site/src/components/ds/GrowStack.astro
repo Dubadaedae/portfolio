@@ -1,0 +1,26 @@
+---
+/* GrowStack: GrowTiles for a bento with photos. Exactly five tiles: two PhotoTiles, then three InfoTiles, each with a "grow" id.
+   Closed: a photo tile shows its title and photos, an info tile only its title.
+   An open photo tile grows down, with the text under the photos, so the photos never move under the mouse.
+   Same widths as GrowTiles. In a narrow window: two halves per row, and the last tile fills a row.
+   Behavior: lib/grow.ts. Look: grow.css. Both are shared with GrowTiles. Without JavaScript, every text shows. */
+import './grow.css';
+import Button from './Button.astro';
+import { about } from '../../data/site';
+
+interface Props { hint: string }
+const { hint } = Astro.props;
+---
+<div class="ds-grow-wrap" data-grow data-grow-stack>
+  <slot name="title" />
+  <div class="ds-grow__hint">
+    <p class="ds-grow__words">{hint}</p>
+    <Button variant="ghost" data-grow-all data-more={about.showAllText} data-less={about.showLessText}>{about.showAllText}</Button>
+  </div>
+  <div class="ds-grow"><slot /></div>
+</div>
+
+<script>
+  import { grow } from '../../lib/grow';
+  document.querySelectorAll<HTMLElement>('[data-grow-stack]').forEach((wrap) => grow(wrap, 'photos'));
+</script>

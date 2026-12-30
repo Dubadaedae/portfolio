@@ -1,0 +1,50 @@
+---
+/* Field: a labeled text input, textarea, or select.
+   Every field has a visible label. Errors never rely on color (the palette has no red):
+   a thick ink border + a "!" icon + a written message, linked with aria-describedby. */
+interface Props {
+  id: string;
+  label: string;
+  kind?: 'input' | 'textarea' | 'select';
+  type?: 'text' | 'email' | 'url' | 'tel' | 'search';
+  name?: string;
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  options?: string[];
+  required?: boolean;
+  autocomplete?: string;
+}
+const { id, label, kind = 'input', type = 'text', name = id, value, placeholder, hint, error, options = [], required = false, autocomplete } = Astro.props;
+const hintId = hint ? `${id}-hint` : undefined;
+const errId = error ? `${id}-err` : undefined;
+const describedBy = [errId, hintId].filter(Boolean).join(' ') || undefined;
+const common = { id, name, required, 'aria-invalid': error ? 'true' : undefined, 'aria-describedby': describedBy };
+---
+<div class:list={['ds-field', error && 'ds-field--error']}>
+  <label class="ds-field__label" for={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
+  {kind === 'textarea' && <textarea class="ds-textarea" placeholder={placeholder} {...common}>{value}</textarea>}
+  {kind === 'select' && (
+    <select class="ds-select" {...common}>
+      {options.map((o) => <option selected={o === value}>{o}</option>)}
+    </select>
+  )}
+  {kind === 'input' && <input class="ds-input" type={type} value={value} placeholder={placeholder} autocomplete={autocomplete} {...common} />}
+  {error && <p class="ds-field__error" id={errId}>{error}</p>}
+  {hint && <span class="ds-field__hint" id={hintId}>{hint}</span>}
+</div>
+
+<style is:global>
+  .ds-field{display:grid;align-content:start;gap:var(--ds-space-2);max-width:420px}
+  .ds-field__label{font:var(--ds-w-bold) var(--ds-size-small)/var(--ds-lh-title) var(--ds-font)}
+  .ds-field__hint{font-size:var(--ds-size-caption);line-height:var(--ds-lh-caption);color:var(--ds-text-muted)}
+  .ds-input,.ds-select,.ds-textarea{width:100%;min-height:44px;padding:var(--ds-space-2) var(--ds-space-4);border:var(--ds-border-width) solid var(--ds-border-strong);border-radius:var(--ds-radius-s);background:var(--ds-surface);color:var(--ds-text);font:var(--ds-w-regular) var(--ds-size-body)/var(--ds-lh-title) var(--ds-font)}
+  .ds-textarea{min-height:112px;resize:vertical}
+  .ds-input::placeholder,.ds-textarea::placeholder{color:var(--ds-text-muted)}
+  .ds-input:hover,.ds-select:hover,.ds-textarea:hover{border-color:var(--ds-text)}
+  .ds-input:focus-visible,.ds-select:focus-visible,.ds-textarea:focus-visible{border-color:var(--ds-focus)}
+  .ds-field--error :is(.ds-input,.ds-select,.ds-textarea){border-width:3px;border-color:var(--ds-text)}
+  .ds-field__error{display:flex;gap:var(--ds-space-2);align-items:flex-start;font:var(--ds-w-bold) var(--ds-size-caption)/var(--ds-lh-caption) var(--ds-font)}
+  .ds-field__error::before{content:"!";flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ds-text);color:var(--ds-surface);font-size:var(--ds-size-caption);line-height:var(--ds-lh-title)}
+</style>

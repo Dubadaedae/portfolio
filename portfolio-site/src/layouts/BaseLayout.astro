@@ -1,0 +1,63 @@
+---
+// Shared shell for every page: head, skip link, nav, main, footer.
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { site } from '../data/site';
+import MainNav from '../components/MainNav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  /** Page name shown in the browser tab. Leave empty on the home page. */
+  title?: string;
+  /** One or two sentences for Google and for shared links. Not shown on the page. Approved by Dae, 2026-12-29. */
+  description?: string;
+  /** true = ask search engines not to list this page (used by /design-system and the 404 page). */
+  noindex?: boolean;
+}
+const { title, description, noindex = false } = Astro.props;
+// The one real address of this page, so Google does not list a practice copy (netlify.app) instead.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const fullTitle = title ? `${title} · ${site.title}` : site.homeTitle;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <!-- Tab icon: DK, paper on ink, like the menu. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Satoshi (variable, 300–900) from Fontshare. One family per link: the API ignores extra families. -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <!-- What LinkedIn and messages show when someone shares the link. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:title" content={fullTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(site.sharePicture.src, Astro.site).href} />
+    <meta property="og:image:width" content={String(site.sharePicture.width)} />
+    <meta property="og:image:height" content={String(site.sharePicture.height)} />
+    <meta property="og:image:alt" content={site.sharePicture.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Calm mode before first paint, so motion never flashes for people who turned it off on their computer or phone. -->
+    <script is:inline>
+      (function () {
+        var on = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.documentElement.toggleAttribute('data-calm', on);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{site.skipLinkText}</a>
+    <MainNav />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

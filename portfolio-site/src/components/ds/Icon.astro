@@ -1,0 +1,14 @@
+---
+/* Icon. One line icon that stands next to a title or label.
+   It takes its size and color from the words beside it, so it never looks bigger than they do.
+   It is decoration: screen readers hear only the words. The icons are from Tabler Icons; the list is in src/data/icons.ts. */
+import { icons, type IconName } from '../../data/icons';
+interface Props { name: IconName }
+const { name } = Astro.props;
+if (!icons[name]) throw new Error(`No icon called "${name}". The names are in src/data/icons.ts.`);
+---
+<svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[name]} />
+
+<style is:global>
+  .ds-icon{flex:none;width:var(--ds-icon);height:var(--ds-icon);fill:none;stroke:currentColor;stroke-width:var(--ds-icon-line);stroke-linecap:round;stroke-linejoin:round}
+</style>

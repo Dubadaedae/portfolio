@@ -1,0 +1,66 @@
+---
+// Home hero: headline and short intro, with the illustration of Dae beside it, and the big ribbon under both.
+// Decided 2026-12-28 (hero E in style-exploration/round-11-hero). The bento that was here is gone: two of its five boxes are in About since 2026-12-29.
+import { home } from '../data/site';
+import HeroRibbon from './HeroRibbon.astro';
+---
+
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="container stage">
+    <div>
+      <h1 id="hero-heading" class="t-hero">{home.heroLines.map((line) => <><span>{line}</span>{' '}</>)}</h1>
+      <div class="intro">
+        {[home.heroIntro, ...home.heroFacts].map((line) => <p>{line}</p>)}
+      </div>
+    </div>
+    <img class="portrait" src={home.portrait.src} alt={home.portrait.alt} width={home.portrait.width} height={home.portrait.height} />
+  </div>
+  <HeroRibbon words={home.heroLabel} />
+</section>
+
+<style>
+  .hero {
+    padding-top: var(--ds-space-9);
+    overflow-x: clip;
+  }
+
+  /* Each line of the headline stays in one piece. */
+  h1 span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  /* All lines look the same: size, color, width and space between them. No single word alone on the last line. */
+  .intro {
+    display: grid;
+    gap: var(--ds-space-3);
+    max-width: 30rem;
+    margin-top: var(--ds-space-5);
+    text-wrap: pretty;
+  }
+
+  /* The whole illustration, in its own pale blue shape. */
+  .portrait {
+    display: block;
+    width: 240px;
+    height: auto;
+    margin: var(--ds-space-7) auto 0;
+  }
+
+  @media (min-width: 48rem) {
+    .hero {
+      padding-top: calc(var(--ds-space-10) + var(--ds-space-6));
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+    }
+
+    .portrait {
+      width: min(29vw, 360px);
+      margin-top: 0;
+    }
+  }
+</style>

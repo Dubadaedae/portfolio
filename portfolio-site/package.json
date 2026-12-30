@@ -1,0 +1,19 @@
+{
+  "name": "portfolio-site",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "check:fonts": "node scripts/check-fonts.mjs",
+    "check:design": "node scripts/check-fonts.mjs && node scripts/check-tokens.mjs",
+    "build": "node scripts/check-fonts.mjs && node scripts/check-tokens.mjs && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@splidejs/splide": "4.1.4",
+    "@tabler/icons": "3.62.0",
+    "astro": "^7.4.12"
+  }
+}

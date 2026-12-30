@@ -1,0 +1,108 @@
+---
+/* Enlarge view for images in reading text. Prose already includes it, so there is nothing to add to a page.
+   Click or tap an image: it opens large, at the spot that was tapped. No icon on the image; the mouse pointer
+   turns into a magnifier. A see-through button covers the image, so the keyboard and screen readers can open it too.
+   Move around by scrolling or dragging a finger. Close with the x, Esc, or a click outside the image.
+   Only images that really get bigger can open. Icons and portraits (.columns.small) never do. */
+import IconButton from './IconButton.astro';
+---
+<dialog class="ds-zoom-view" aria-label="Enlarged image">
+  <div class="ds-zoom-view__bar"><IconButton icon="x" label="Close" data-zoom-close /></div>
+  <div class="ds-zoom-view__scroll" tabindex="0" role="region" aria-label="Image. Scroll to move around."><img alt="" /></div>
+</dialog>
+
+<style is:global>
+  .ds-zoom{position:relative;display:block;width:fit-content;max-width:100%;margin-inline:auto}
+  .ds-prose .columns .ds-zoom{margin-inline:0}
+  /* The whole image is the button. It has no look of its own, only a focus ring. */
+  .ds-zoom__btn{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:var(--ds-radius-s);background:none;cursor:zoom-in}
+  .ds-zoom:not(.is-on) .ds-zoom__btn{display:none}
+
+  .ds-zoom-view{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--ds-bg);color:var(--ds-text)}
+  .ds-zoom-view[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+  .ds-zoom-view__bar{display:flex;justify-content:flex-end;padding:var(--ds-space-2) var(--ds-gutter);border-bottom:1px solid var(--ds-border)}
+  .ds-zoom-view__scroll{display:flex;overflow:auto;overscroll-behavior:contain}
+  .ds-zoom-view__scroll:focus-visible{outline-offset:-3px}
+  .ds-zoom-view img{display:block;flex:none;height:auto;margin:auto;background-size:100% 100%}
+  html:has(.ds-zoom-view[open]){overflow:hidden}
+</style>
+
+<script>
+  const MAX = 1600; // widest enlarged size, in px
+  const FILE = 2048; // file width to load: sharp on phones, never the huge original
+
+  /** Real width of the original file. */
+  const realWidth = (img: HTMLImageElement) => Number(img.getAttribute('width')) || img.naturalWidth;
+
+  function fileFor(img: HTMLImageElement) {
+    const files = img.srcset
+      .split(/,\s+/)
+      .map((part) => part.trim().split(/\s+/))
+      .map(([src, w]) => ({ src, w: parseInt(w) }))
+      .filter((file) => file.src && file.w)
+      .sort((a, b) => a.w - b.w);
+    return (files.find((file) => file.w >= FILE) ?? files.at(-1))?.src ?? img.src;
+  }
+
+  document.querySelectorAll<HTMLDialogElement>('.ds-zoom-view').forEach((view) => {
+    const prose = view.previousElementSibling;
+    const area = view.querySelector<HTMLElement>('.ds-zoom-view__scroll')!;
+    const big = area.querySelector('img')!;
+    const boxes: (() => void)[] = [];
+
+    /** x, y: the tapped spot, from 0 to 1. */
+    function open(img: HTMLImageElement, x = 0.5, y = 0.5) {
+      const still = img.hidden ? img.parentElement!.querySelector('canvas') : null; // calm mode
+      const width = Math.min(realWidth(img), MAX);
+      const height = (width * Number(img.getAttribute('height'))) / realWidth(img);
+      big.removeAttribute('src'); // clear the last image here, not on close: the close event can come late
+      // Until the big file is here, show the copy that is already on the page.
+      big.style.backgroundImage = still ? '' : `url("${img.currentSrc || img.src}")`;
+      big.src = still ? still.toDataURL() : fileFor(img);
+      big.alt = still?.getAttribute('aria-label') ?? img.alt;
+      big.style.width = `${width}px`;
+      big.style.aspectRatio = `${width} / ${height}`;
+      view.showModal();
+      area.scrollTo({
+        left: x * width - area.clientWidth / 2,
+        top: y * height - area.clientHeight / 2,
+        behavior: 'instant',
+      });
+    }
+
+    prose?.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+      if (img.closest('.small')) return;
+      const box = document.createElement('span');
+      box.className = 'ds-zoom';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ds-zoom__btn';
+      button.setAttribute('aria-label', `Enlarge image: ${img.alt}`);
+      img.before(box);
+      box.append(img, button);
+
+      const check = () => {
+        const gets = Math.min(realWidth(img), MAX);
+        box.classList.toggle('is-on', box.clientWidth > 0 && gets > box.clientWidth * 1.2);
+      };
+      check();
+      img.addEventListener('load', check);
+      boxes.push(check);
+
+      box.addEventListener('click', (event) => {
+        if (!box.classList.contains('is-on')) return;
+        const rect = box.getBoundingClientRect();
+        button.focus({ preventScroll: true }); // focus returns here after closing
+        if (event.detail === 0) open(img); // keyboard: no tapped spot
+        else open(img, (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+      });
+    });
+    window.addEventListener('resize', () => boxes.forEach((check) => check()));
+
+    view.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (target === area || target.closest('[data-zoom-close]')) view.close();
+    });
+    big.addEventListener('load', () => (big.style.backgroundImage = ''));
+  });
+</script>

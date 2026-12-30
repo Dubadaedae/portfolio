@@ -1,0 +1,15 @@
+# Build output
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Logs and local env
+npm-debug.log*
+.env
+.env.*
+.DS_Store
+
+# Netlify: which online project this folder is linked to (only for this computer)
+.netlify/

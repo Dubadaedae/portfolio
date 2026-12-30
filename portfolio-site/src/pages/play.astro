@@ -1,0 +1,116 @@
+---
+// The Play page. The words and the order of the pieces are in ../content/play/content.md.
+// Layout: sketch B3 in style-exploration/play-page/.
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/ds/SectionHead.astro';
+import ProjectCard from '../components/ds/ProjectCard.astro';
+import PhotoCard from '../components/ds/PhotoCard.astro';
+import Gallery from '../components/ds/Gallery.astro';
+import { play } from '../data/site';
+
+const entry = await getEntry('play', 'content');
+if (!entry) throw new Error('No Play content. Check ../content/play/content.md.');
+const { title, intro, projectsTitle, projects, sculptures, installations } = entry.data;
+const groups = [
+  { id: 'sculptures', ...sculptures },
+  { id: 'installations', ...installations },
+];
+/** Shapes of the four installation photos: two wide rows, each with a larger photo first. */
+const shapes = ['3 / 2', '15 / 14', '3 / 1', '3 / 2'];
+const inGallery = (pieces: typeof sculptures.pieces) => pieces.map(({ image, alt, title: name, kind }) => ({ src: image, alt, name, kind }));
+---
+
+<BaseLayout title={play.title} description={intro}>
+  <div class="container section play">
+    <SectionHead level={1} size="h2" title={title} sub={intro} />
+
+    <section aria-labelledby="projects-heading">
+      <h2 class="t-h3" id="projects-heading">{projectsTitle}</h2>
+      <ul class="projects plain-list">
+        {projects.map((project) => <li><ProjectCard {...project} sizes="(min-width: 1180px) 530px, (min-width: 520px) 45vw, 92vw" /></li>)}
+      </ul>
+    </section>
+
+    {groups.map(({ id, title: heading, pieces }) => (
+      <section aria-labelledby={`${id}-heading`}>
+        <h2 class="t-h3" id={`${id}-heading`}>{heading}</h2>
+        <ul class={`${id} plain-list`}>
+          {pieces.map((piece, i) => (
+            <li>
+              <PhotoCard
+                src={piece.image} name={piece.title} kind={piece.kind} gallery={`${id}-gallery`} at={i}
+                ratio={id === 'sculptures' ? '3 / 5' : shapes[i]}
+                sizes={id === 'sculptures' ? '(min-width: 1180px) 205px, (min-width: 520px) 19vw, 46vw' : '(min-width: 1180px) 720px, (min-width: 520px) 62vw, 92vw'}
+              />
+            </li>
+          ))}
+        </ul>
+        <Gallery id={`${id}-gallery`} title={heading} photos={inGallery(pieces)} />
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .play {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-8);
+  }
+
+  .play :global(.ds-section-head) {
+    margin-bottom: calc(-1 * var(--ds-space-5)); /* the intro belongs to the first section */
+  }
+
+  ul {
+    display: grid;
+    gap: var(--ds-space-5) var(--ds-space-3);
+    margin-top: var(--ds-space-5);
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sculptures {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* 12 columns: 7 + 5, then 8 + 4. Both photos in a row are equally tall. */
+  .installations {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .installations > li:nth-child(1) { grid-column: span 7; }
+  .installations > li:nth-child(2) { grid-column: span 5; }
+  .installations > li:nth-child(3) { grid-column: span 8; }
+  .installations > li:nth-child(4) { grid-column: span 4; }
+
+  @media (min-width: 32.5rem) {
+    .installations :global(button) {
+      height: clamp(12rem, 33vw, 25rem);
+      aspect-ratio: auto;
+    }
+
+    .installations > li:nth-child(n + 3) :global(button) {
+      height: clamp(7rem, 20vw, 15rem);
+    }
+  }
+
+  /* Phone: one column. The sculptures keep their shape: two larger, then three smaller. */
+  @media (max-width: 32.49rem) {
+    .projects {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sculptures {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--ds-space-4) var(--ds-space-2);
+    }
+
+    .sculptures > li { grid-column: span 2; }
+    .sculptures > li:nth-child(-n + 2) { grid-column: span 3; }
+    .installations > li:nth-child(n) { grid-column: 1 / -1; }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+/* OpenBento: a bento of OpenTiles and PhotoTiles, 4px apart. Everything shows, nothing opens or closes.
+   Two layouts:
+   - Rows (default slot, an even number of OpenTiles; not on the site now): 7 + 5, then 5 + 7, then 7 + 5 of 12. Each row is as tall
+     as its longest text. Under 920px: two equal tiles in a row.
+   - Columns (wide="left" or "right", slots "left" and "right"): each tile is as tall as its content, so the heights are mixed.
+     Both columns end at the same line: photos take the free height. wide = which column is wider (7 of 12). Under 920px they are equal.
+   It measures its own width. Under 600px there is one column. */
+interface Props { wide?: 'left' | 'right' }
+const { wide } = Astro.props;
+---
+<div class="ds-open-wrap"><div class="ds-open-bento" data-wide={wide ?? 'rows'}>
+  {wide ? (
+    <Fragment>
+      <div class="ds-open-bento__col"><slot name="left" /></div>
+      <div class="ds-open-bento__col"><slot name="right" /></div>
+    </Fragment>
+  ) : <slot />}
+</div></div>
+
+<style is:global>
+  .ds-open-wrap{container-type:inline-size;min-width:0}
+  .ds-open-bento{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-bento-gap)}
+  .ds-open-bento__col{display:flex;flex-direction:column;gap:var(--ds-bento-gap);min-width:0}
+  .ds-open-bento__col > .ds-tile{flex:1 0 auto}
+  .ds-open-bento__col:has(.ds-photos) > .ds-tile:not(.ds-photos){flex-grow:0}
+  .ds-open-bento .ds-photos__view{display:grid;flex:1 0 auto}
+  .ds-open-bento .ds-photos__wall{height:auto;min-height:var(--wall,12rem)}
+  @container (min-width: 600px){
+    .ds-open-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @container (min-width: 920px){
+    /* Low, so the photos follow the height of the texts next to them. Set here, because the wall measures its own tile, not the bento. */
+    .ds-open-bento{--wall:10rem}
+    .ds-open-bento[data-wide="left"]{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+    .ds-open-bento[data-wide="right"]{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+    .ds-open-bento[data-wide="rows"]{grid-template-columns:repeat(12,minmax(0,1fr))}
+    .ds-open-bento[data-wide="rows"] > *{grid-column:span 5}
+    .ds-open-bento[data-wide="rows"] > :is(:nth-child(4n+1),:nth-child(4n)){grid-column:span 7}
+  }
+</style>

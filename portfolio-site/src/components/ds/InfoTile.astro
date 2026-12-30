@@ -1,0 +1,36 @@
+---
+/* InfoTile: a Tile with an icon, a title and content that is always visible.
+   It looks like an open GrowTiles tile. Text goes in the slot, in a <p>.
+   grow (an id): for a tile inside GrowStack. Its title becomes a button, and its text is hidden until the tile opens.
+   Slot "media": photos. Below the text, or above it in a growing tile. */
+import type { ComponentProps } from 'astro/types';
+import Tile from './Tile.astro';
+import Icon from './Icon.astro';
+import type { IconName } from '../../data/icons';
+
+interface Props { title: string; icon: IconName; tone: ComponentProps<typeof Tile>['tone']; grow?: string; class?: string }
+const { title, icon, tone, grow, class: extra } = Astro.props;
+---
+{grow ? (
+  <Tile tone={tone} class={['ds-grow__tile', extra].filter(Boolean).join(' ')}>
+    <h4 class="ds-tile__word ds-grow__title"><Icon name={icon} /><button type="button" aria-controls={grow}>{title}</button></h4>
+    <slot name="media" />
+    <div class="ds-grow__body" id={grow}><slot /></div>
+  </Tile>
+) : (
+  <Tile tone={tone} class={['ds-info', extra].filter(Boolean).join(' ')}>
+    <h4 class="ds-tile__word ds-info__title"><Icon name={icon} /><span>{title}</span></h4>
+    <slot />
+    <slot name="media" />
+  </Tile>
+)}
+
+<style is:global>
+  .ds-tile.ds-info{justify-content:flex-start;gap:var(--ds-space-3);padding:var(--ds-space-5)}
+  .ds-info__title{display:flex;align-items:flex-start;gap:.35em;margin:0;font-size:var(--ds-size-h4);line-height:var(--ds-lh-big)}
+  .ds-info__title .ds-icon{margin-block:calc((1lh - var(--ds-icon))/2)}
+  .ds-info p{margin:0;font:var(--ds-w-regular) var(--ds-size-body)/var(--ds-lh-body) var(--ds-font)}
+  /* Links take the color of the text around them, because a tile can be dark. */
+  .ds-info .ds-link{color:inherit}
+  @media (max-width: 47.99rem){.ds-tile.ds-info{padding:var(--ds-space-4)}}
+</style>

@@ -1,0 +1,29 @@
+---
+/* HeroTile: a Tile for <Bento> with a title, one short sentence and a filled icon at the bottom right. Everything always shows.
+   Wide tiles (main, a) have the sentence on the left and the icon on the right. Narrow tiles stack them.
+   (Until 2026-12-28 this was RevealTile: the sentence showed only on hover.) */
+import type { ComponentProps } from 'astro/types';
+import Tile from './Tile.astro';
+import SolidIcon from './SolidIcon.astro';
+import type { SolidIconName } from '../../data/icons';
+
+type TileProps = ComponentProps<typeof Tile>;
+interface Props { area?: TileProps['area']; tone: TileProps['tone']; title: string; text: string; icon: SolidIconName; iconColor?: 'green' | 'purple' }
+const { area, tone, title, text, icon, iconColor } = Astro.props;
+---
+<Tile area={area} tone={tone} class={iconColor ? `ds-herotile ds-tile--icon-${iconColor}` : 'ds-herotile'}>
+  <p class="ds-tile__word ds-tile__word--s">{title}</p>
+  <p class="ds-herotile__text">{text}</p>
+  <SolidIcon name={icon} />
+</Tile>
+
+<style is:global>
+  .ds-tile.ds-herotile{display:grid;grid-template:"title" auto "text" auto "icon" 1fr/minmax(0,1fr);gap:var(--ds-space-2)}
+  .ds-herotile > p{margin:0}
+  .ds-herotile > .ds-tile__word{grid-area:title}
+  .ds-herotile__text{grid-area:text;font-size:var(--ds-size-small);line-height:var(--ds-lh-small);text-wrap:pretty}
+  .ds-herotile .ds-solid{grid-area:icon;place-self:end}
+  @container (min-width: 440px){
+    .ds-tile.ds-herotile:is(.ds-bento__main,.ds-bento__a){grid-template:"title title" auto "text icon" 1fr/minmax(0,1fr) auto}
+  }
+</style>
